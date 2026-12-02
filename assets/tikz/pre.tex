@@ -1,0 +1,70 @@
+% Shared preamble for the figures of a lab deck (XeLaTeX). Start a figure with \input{pre.tex}.
+%
+% Conventions (see references/figures.md):
+%   - One figure = one standalone picture whose size in bp IS its size in slide px (the slide is 1920 x 1080).
+%     Open the picture with [lab] and fix the canvas:  \path[use as bounding box] (0,0) rectangle (1688,600);
+%     In [lab] pictures x runs right and y runs DOWN, so coordinates read like slide coordinates.
+%   - Text is the deck's own typeface (Arial for Latin and digits, Malgun Gothic for Korean); math is serif.
+%     Body labels 24, block titles 26, small notes 20 (use \fz{..}); nothing below 20.
+%   - Draw at the size of the place the figure goes: a figure that carries a slide alone is 1688 bp wide.
+%   - Thin uniform lines (1.4bp), plain rectangles, at most two or three muted colours and a small legend.
+%     Colour carries meaning: cfix = given / fixed / measured, ctr = designed / trained, cfb = feedback or a warning.
+%   - Panels are marked with a bold lower-case letter and a short title: \panel{30}{40}{a}{제어 루프}
+%   - Labels are Korean; English only where engineers say it in English (TVC, IMU, MLP, PID, CFD).
+\documentclass{standalone}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\usepackage{xeCJK}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+
+% ---- Latin face: Arial, as on the slides
+\IfFontExistsTF{Arial}{\setmainfont{Arial}}{\IfFontExistsTF{Liberation Sans}{\setmainfont{Liberation Sans}}{\setmainfont{TeX Gyre Heros}}}
+\setmathfont{texgyretermes-math.otf}
+
+% ---- Korean face: the one PowerPoint shows the slide text in, with fall-backs
+\newcommand{\labPPdir}{/Applications/Microsoft PowerPoint.app/Contents/Resources/DFonts/}
+\IfFileExists{\labPPdir malgun.ttf}{%
+  \setCJKmainfont{malgun.ttf}[Path=\labPPdir,BoldFont=malgunbd.ttf]%
+}{\IfFontExistsTF{Malgun Gothic}{%
+  \setCJKmainfont{Malgun Gothic}%
+}{\IfFontExistsTF{Noto Sans CJK KR}{%
+  \setCJKmainfont{Noto Sans CJK KR}%
+}{\IfFontExistsTF{Apple SD Gothic Neo}{%
+  \setCJKmainfont{Apple SD Gothic Neo}%
+}{%
+  \setCJKmainfont{NanumGothic}%
+}}}}
+\xeCJKsetup{CJKspace=true,CJKecglue={}}
+\xeCJKDeclareCharClass{Default}{"00B7,"2018,"2019,"201C,"201D}
+
+% ---- colours
+\definecolor{cfix}{HTML}{EB6834}   % given, fixed, measured (orange)
+\definecolor{ctr}{HTML}{2F5FB3}    % designed, trained (blue)
+\definecolor{cfb}{HTML}{9E2A0A}    % feedback path, warning (dark red)
+\definecolor{cnavy}{HTML}{002770}  % the deck's navy
+\definecolor{cgrn}{HTML}{1F8F62}   % third category
+\definecolor{camb}{HTML}{B88900}   % fourth category
+\definecolor{cvio}{HTML}{6F4FB8}   % fifth category
+\definecolor{cgrey}{HTML}{6B6F76}  % baseline, neutral
+
+% ---- helpers
+\newcommand{\fz}[1]{\fontsize{#1}{#1}\selectfont}
+\newcommand{\md}{\hspace{0.28em}$\cdot$\hspace{0.28em}}                     % middle dot between two words
+\newcommand{\panel}[4]{\node[anchor=base west,font=\fz{24}] at (#1,#2) {\textbf{#3}\hspace{12bp}#4};}
+
+\tikzset{
+  lab/.style={x=1bp,y=-1bp,every node/.style={inner sep=0pt,outer sep=0pt,font=\fz{24},anchor=base}},
+  blk/.style={draw=black,line width=1.4bp},                                   % a block outline
+  fixed/.style={blk,fill=cfix!9},                                             % ... tinted: given / fixed
+  trained/.style={blk,fill=ctr!9},                                            % ... tinted: designed / trained
+  sig/.style={draw=black,line width=1.4bp,-{Stealth[length=13bp,width=9bp]}}, % a signal
+  dsh/.style={draw=black!62,line width=1.3bp,dash pattern=on 7bp off 4.5bp,-{Stealth[length=12bp,width=8.5bp]}}, % used only in training / offline
+  dbox/.style={draw=black!62,line width=1.3bp,dash pattern=on 7bp off 4.5bp}, % a block of that kind
+  dim/.style={draw=black!70,line width=0.8bp,{Stealth[length=8bp,width=6bp]}-{Stealth[length=8bp,width=6bp]}}, % a dimension line
+  call/.style={draw=black!70,line width=0.8bp},                               % a call-out line
+  t/.style={font=\fz{26}},                                                    % block title
+  s/.style={text=black!72},                                                   % secondary text
+  n/.style={font=\fz{20},text=black!68},                                      % small note
+}

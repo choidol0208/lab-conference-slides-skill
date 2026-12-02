@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: builds-short-talk-from-abstract
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A .pptx built from the lab template (layouts 표지, 본문, 간지) with about 12 to 14 slides for an 8 minute talk:
+  cover, contents, background, objective, method, results, a one-page conclusion and a closing slide.
+  Each content slide has one figure or table as its carrier, slide titles are plain noun phrases without a colon,
+  every number on the slides comes from abstract.md, the notes hold a spoken Korean script and nothing else,
+  and the reply states the script time and what was not verified.

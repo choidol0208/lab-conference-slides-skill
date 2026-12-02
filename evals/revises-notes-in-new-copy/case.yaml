@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: revises-notes-in-new-copy
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A new .pptx next to sample_deck.pptx in which only the notes of slide 9 differ: a slightly longer script in the
+  same spoken voice that names one or two numbers already on that slide. sample_deck.pptx itself is unchanged,
+  and the reply says which file was written and that only slide 9 changed.

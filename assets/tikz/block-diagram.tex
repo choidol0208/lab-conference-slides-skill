@@ -1,0 +1,72 @@
+% Starting point for a block diagram that carries a method slide on its own (full width, 1688 px).
+% Copy this file, rename the blocks, keep the grammar:
+%   signals are arrows with the symbol and its dimension above and the plain name below,
+%   every block has a title and at most three short lines, tints say what is fixed and what is designed or trained,
+%   the dashed path is something used only offline (training, calibration, tuning), and the legend explains the tints.
+% Build:  python3 scripts/build_tikz.py block-diagram.tex out/block-diagram.png
+\input{pre.tex}
+\begin{document}
+\begin{tikzpicture}[lab]
+\path[use as bounding box] (0,0) rectangle (1688,600);
+
+% ---- sensors
+\draw[blk,fill=white] (30,120) rectangle (310,400);
+\node[t] at (170,170) {센서};
+\node at (170,240) {카메라};
+\node at (170,280) {IMU\md 압력};
+\node[s] at (170,330) {(100 Hz)};
+
+% ---- a given, fixed part
+\draw[fixed] (480,120) rectangle (800,400);
+\node[t] at (640,170) {\textbf{전처리 모델}};
+\node at (640,250) {상태 변수 1,024개};
+\node[s] at (640,292) {(매개변수 고정)};
+\draw[sig] (310,260) -- (480,260);
+\node at (395,245) {$\mathbf{y}\in\mathbb{R}^{64}$};
+\node[s] at (395,291) {측정값};
+
+% ---- a designed / trained part
+\draw[trained] (970,180) rectangle (1250,340);
+\node[t] at (1110,269) {상태 추정기};
+\draw[sig] (800,260) -- (970,260);
+\node at (885,245) {$\mathbf{z}\in\mathbb{R}^{1024}$};
+\node[s] at (885,291) {특징};
+
+\draw[trained] (1390,180) rectangle (1660,340);
+\node[t] at (1525,250) {제어기};
+\node[s] at (1525,292) {MLP 3\hspace{0.22em}$\times$\hspace{0.22em}256};
+\draw[sig] (1250,260) -- (1390,260);
+\node at (1320,245) {$\hat{\mathbf{x}}\in\mathbb{R}^{12}$};
+\node[s] at (1320,291) {상태 추정값};
+
+% ---- used only offline
+\draw[dbox] (1390,30) rectangle (1660,114);
+\node at (1525,64) {기준 제어기};
+\node[s] at (1525,97) {(참 상태 입력)};
+\draw[dsh] (1525,114) -- (1525,180);
+\node[anchor=base east,s] at (1508,155) {모방 학습 [3]};
+
+% ---- actuators and plant, and the way back
+\draw[blk,fill=white] (1390,450) rectangle (1660,570);
+\node[t] at (1525,520) {구동기};
+\draw[sig] (1525,340) -- (1525,450);
+\node[anchor=base west] at (1541,392) {$\mathbf{u}\in\mathbb{R}^{4}$};
+\node[anchor=base west,s] at (1541,424) {명령};
+
+\draw[blk,fill=white] (760,450) rectangle (1150,570);
+\node[t] at (955,505) {6자유도 시뮬레이터};
+\node[s] at (955,543) {기체\md 대기\md 바람};
+\draw[sig] (1390,510) -- (1150,510);
+\draw[sig] (760,510) -- (170,510) -- (170,400);
+\node at (465,495) {기체 상태};
+\node[s] at (465,543) {제어 주기 20 ms};
+
+% ---- legend
+\draw[fixed,line width=1bp] (30,560) rectangle (58,584);
+\node[anchor=base west] at (68,580) {고정};
+\draw[trained,line width=1bp] (150,560) rectangle (178,584);
+\node[anchor=base west] at (188,580) {학습};
+\draw[dbox] (296,572) -- (346,572);
+\node[anchor=base west] at (356,580) {학습 때만 사용};
+\end{tikzpicture}
+\end{document}

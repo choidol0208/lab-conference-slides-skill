@@ -1,0 +1,54 @@
+% Starting point for a multi-panel figure in the manner of a journal figure: bold lower-case panel letters,
+% thin lines, the object itself drawn as a schematic (never an everyday analogy), a hand-set response plot.
+% Panel (a): the thing, to scale, with dimension lines and call-outs.   (b): the process as a strip.
+% Panel (c): a response curve drawn from its equation, so the axis labels stay in the deck's typeface.
+% Build:  python3 scripts/build_tikz.py panels.tex out/panels.png
+\input{pre.tex}
+\begin{document}
+\begin{tikzpicture}[lab]
+\path[use as bounding box] (0,0) rectangle (1688,520);
+
+% ================= (a) the object, with dimensions and call-outs
+\panel{30}{44}{a}{시험체 (축척에 맞춤)}
+\draw[blk,fill=black!4] (150,120) rectangle (230,440);            % body
+\draw[blk,fill=black!30] (165,440) -- (215,440) -- (235,480) -- (145,480) -- cycle;   % nozzle
+\draw[dim] (100,120) -- (100,480);
+\node[rotate=90,anchor=base] at (88,300) {길이 1.2 m};
+\draw[dim] (150,96) -- (230,96);
+\node at (190,84) {지름 0.3 m};
+\draw[call] (230,200) -- (300,200);
+\node[anchor=base west] at (310,208) {연소실};
+\node[anchor=base west,s] at (310,242) {압력 최대 3 MPa};
+\draw[call] (225,460) -- (300,460);
+\node[anchor=base west] at (310,468) {노즐};
+\node[anchor=base west,s] at (310,502) {팽창비 8};
+
+% ================= (b) the process as a strip
+\panel{600}{44}{b}{시험 절차}
+\foreach \x/\name/\sub in {600/점화/{0 s},800/정상 연소/{2--10 s},1000/종료/{10 s}} {
+  \draw[blk,fill=white] (\x,150) rectangle (\x+150,250);
+  \node[t] at (\x+75,195) {\name};
+  \node[n] at (\x+75,232) {\sub};
+}
+\draw[sig] (750,200) -- (800,200);
+\draw[sig] (950,200) -- (1000,200);
+\node[anchor=base west,s] at (600,300) {압력\md 추력\md 온도를 1 kHz로 기록};
+\node[anchor=base west,n] at (600,336) {그림은 개념도 (실제 치수 아님)};
+
+% ================= (c) a response curve from its equation: p(t) = 1 - exp(-t / tau)
+\panel{1220}{44}{c}{계단 응답 (시정수 $\tau$)}
+\begin{scope}[shift={(1270,430)}]                                  % origin of the axes; y still runs down
+  \draw[line width=1bp,-{Stealth[length=9bp,width=7bp]}] (0,0) -- (380,0);
+  \draw[line width=1bp,-{Stealth[length=9bp,width=7bp]}] (0,0) -- (0,-300);
+  \node[anchor=base] at (190,62) {시간 (s)};
+  \node[rotate=90,anchor=base] at (-58,-140) {정규화 압력};
+  \foreach \t/\l in {0/0,120/1,240/2,360/3} { \draw[line width=0.8bp] (\t,0) -- (\t,8); \node[n] at (\t,32) {\l}; }
+  \foreach \v/\l in {0/0,-240/1} { \draw[line width=0.8bp] (0,\v) -- (-8,\v); \node[n,anchor=base east] at (-14,\v+7) {\l}; }
+  \draw[black!30,line width=0.8bp,dash pattern=on 4bp off 4bp] (0,-240) -- (370,-240);
+  \draw[cfix,line width=2.2bp] plot[domain=0:360,samples=60] (\x,{-240*(1-exp(-\x/40))});
+  \draw[ctr,line width=2.2bp] plot[domain=0:360,samples=60] (\x,{-240*(1-exp(-\x/120))});
+  \node[anchor=base west,text=cfix] at (70,-262) {$\tau$ = 0.3 s};
+  \node[anchor=base west,text=ctr] at (200,-150) {$\tau$ = 1.0 s};
+\end{scope}
+\end{tikzpicture}
+\end{document}
