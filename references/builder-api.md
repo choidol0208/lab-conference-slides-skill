@@ -59,7 +59,7 @@ replaced: save the next build under the next version name.
 | `Bullets(items, size="n", loose=False)` | the ❖ / ▪ list as one editable text box. `items`: `"text"`, `("text", ["sub", ...])`, or `Head("block title")`. `size`: `"n"` 17 pt, `"m"` 15.5 pt, `"s"` 14 pt. `loose=True` for three or four short items |
 | `Head(text)` | a "• block title" in navy (15.5 pt) above a figure, table or list |
 | `Figure(path, width=, height=, caption=, alt=, video=, frame=False)` | a picture; without `width`/`height` it is placed at half its pixel size (the size a kit figure was drawn for). `caption` may have two lines. `video="clip.mp4"` makes the picture the poster frame of a playable clip. `frame=True` draws a thin grey outline (for photographs and panels) |
-| `Table(rows, col_widths=, align=, size=27, highlight=, note=, compact=False, talign="center")` | native table; first row is the header. `col_widths` px or fractions; `align="lrr"` per column; `size` 32 / 27 / 24 px; `highlight=[2]` tints data row 2; `note` is a grey line under it |
+| `Table(rows, col_widths=, align=, size=27, highlight=, note=, compact=False, header=True, talign="center")` | native table; first row is the header. `col_widths` px or fractions; `align="lrr"` per column; `size` 32 / 27 / 24 px; `highlight=[2]` tints data row 2; `note` is a grey line under it; `header=False` for a label-and-value table with no header row (conditions, criteria) |
 | `Statement(text, arrow=True)` | the down arrow and the centred dark-blue "**본 연구**: …" lines |
 | `Text(text, size=28, color=INK, align="left", bold=False)` | a plain paragraph |
 | `KeyBox(text)` | orange takeaway box; two or three per deck at most, normally none |
@@ -136,15 +136,21 @@ s.notes("난수별 결과에 관한 질문에 대한 답변입니다. …")
 | the slide title is wider than the page | shorten it |
 | the reference line takes 3 lines | cite fewer sources on the slide, or shorten the forms |
 | the conclusion page is too tall | drop an item or shorten lines; it stays one page |
-| the body fills only N % of the height | the carrying figure was drawn too small: redraw it larger (1688 px wide when it stands alone). Fine to leave on a slide that is short on purpose |
+| an item ends in a one-word line | reword the item so its last line is not a lone word, or widen the text column |
+| the body fills only N % of the height | the slide is thinner than the reference talk: redraw the carrying figure on its full canvas with more in it, or add the table or items the slide lacks |
+| the figure stands alone but is only W px wide | a lone figure is drawn on a 1688 px canvas; redraw it there (do not scale it up) |
 
-Text measuring uses the real fonts when they are installed (Arial and 맑은 고딕 from PowerPoint or Windows) and
-approximate widths otherwise, so always confirm with `render.py`.
+Text measuring uses the real fonts (Arial, and the widest Korean face found: Malgun Gothic when it is there, so a
+line that fits on a Mac also fits on a Windows presentation PC) and approximate widths when no font is found.
 
-`render.py` drives PowerPoint on a Mac. PowerPoint is sandboxed and may show a "파일 액세스 부여" dialog for the
-working folder `~/.cache/labdeck-render`; the script then stops after a timeout and says so. Only the presenter
-answers that dialog (allowing the folder once is enough); do not click it, and do not work around it. Until it is
-allowed, or where neither PowerPoint nor LibreOffice exists, hand the deck over as "built, not rendered".
+`render.py` draws the slides itself (`scripts/preview.py`): no PowerPoint, no dialogs, a few seconds. It uses the
+fonts PowerPoint uses on this machine and was checked against PowerPoint's own rendering of the reference talk; a
+line can break one word earlier or later than in PowerPoint, so leave a little room rather than filling a line to the
+last pixel. `render.py --powerpoint` uses the real application and is only for when the presenter asks: it puts a
+file-access dialog on their screen.
+
+`save()` also prints `body filled, by slide: 3: 94%  4: 87% ...`. Content slides of the reference talk are 75–95 %
+full; a slide under about 60 % gets a warning.
 
 To try the kit without touching the skill folder: `python3 examples/sample/build_sample.py /some/dir/sample.pptx`
 (figures go to `/some/dir/fig/`).
@@ -177,6 +183,9 @@ prs.save("talk v1.3_그림수정.pptx")
 
 Logos and the band are in `assets/frame/` (`band.png`, `band-cover.png`, `logo-footer-white.png`,
 `logo-color.png`, `logo-funder.png`, `arrow-down.png`). To use the kit for another lab or event, replace those
-files with images of the same proportions and run `python3 scripts/make_template.py`. The colours and fonts are
+files with images of the same proportions and run `python3 scripts/make_template.py`. For a one-off talk under
+another institution, leave the skill alone: put the four images in a folder of your own and run
+`python3 scripts/make_template.py my_template.pptx my_frame_dir`, then `Deck(template="my_template.pptx")`; the
+closing slide takes its logos from `closing(logos=[...])` (`FRAME` is the path of the kit's own images). The colours and fonts are
 constants at the top of `make_template.py` and `labdeck.py`. `Deck(template="other.pptx")` uses a different
 template that has layouts named 표지, 본문 and 간지.

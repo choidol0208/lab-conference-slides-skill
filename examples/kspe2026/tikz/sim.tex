@@ -1,0 +1,177 @@
+\input{pre.tex}
+\definecolor{cnav}{HTML}{002770}
+\begin{document}
+\begin{tikzpicture}[x=1bp,y=-1bp,
+  every node/.style={inner sep=0pt,outer sep=0pt,font=\fz{24},anchor=base},
+  pl/.style={font=\fz{30}\bfseries,anchor=base west},
+  pt/.style={font=\fz{26},anchor=base west},
+  s/.style={text=black!68},
+  g/.style={text=black!68,font=\fz{22}},
+  ol/.style={draw=black,line width=1.3bp,line join=round},
+  blk/.style={draw=black,line width=1.4bp},
+  sig/.style={draw=black,line width=1.4bp,-{Stealth[length=13bp,width=9bp]}},
+  dim/.style={draw=black!62,line width=1bp,{Stealth[length=9bp,width=6.5bp]}-{Stealth[length=9bp,width=6.5bp]}},
+  ext/.style={draw=black!62,line width=0.8bp},
+  ld/.style={draw=black!62,line width=1bp},
+  ax/.style={draw=black,line width=1.3bp,-{Stealth[length=13bp,width=9bp]}}]
+\path[use as bounding box] (0,0) rectangle (1688,626);
+
+\node[pl] at (6,30) {a};
+\node[pt] at (40,30) {기체와 구동기 (축척에 맞춤)};
+\fill[cfix!30] (124.00,521.90) -- (120.03,559.69) -- (127.97,559.69) -- cycle;
+\draw[draw=cfix!80!black,line width=0.8bp] (124.00,521.90) -- (120.03,559.69) (124.00,521.90) -- (127.97,559.69);
+\draw[ol,line width=1bp,fill=black!35] (108.84,506.00) -- (115.84,506.00) -- (118.17,521.90) -- (106.51,521.90) -- cycle;
+\draw[ol,line width=1bp,fill=black!35] (132.16,506.00) -- (139.16,506.00) -- (141.49,521.90) -- (129.83,521.90) -- cycle;
+\draw[ol,line width=1bp,fill=black!78] (120.50,506.00) -- (127.50,506.00) -- (129.83,521.90) -- (118.17,521.90) -- cycle;
+\draw[ol,line width=1bp,fill=black!38] (104.39,478.44) -- (104.39,352.30) -- (96.44,474.20) -- cycle;
+\draw[ol,line width=1bp,fill=black!38] (143.61,478.44) -- (143.61,352.30) -- (151.56,474.20) -- cycle;
+\draw[ol,fill=white] (104.39,82.00) rectangle (143.61,506.00);
+\draw[ol,line width=1bp,fill=black!78] (104.39,82.00) rectangle (143.61,115.92);
+\draw[ol,line width=1bp,fill=black!38] (104.39,480.56) rectangle (143.61,506.00);
+\draw[ol,line width=1bp,fill=black!22] (69.41,150.90) rectangle (104.39,164.68);
+\draw[draw=black!70,line width=0.6bp] (74.41,150.90) -- (74.41,164.68);
+\draw[draw=black!70,line width=0.6bp] (79.40,150.90) -- (79.40,164.68);
+\draw[draw=black!70,line width=0.6bp] (84.40,150.90) -- (84.40,164.68);
+\draw[draw=black!70,line width=0.6bp] (89.40,150.90) -- (89.40,164.68);
+\draw[draw=black!70,line width=0.6bp] (94.40,150.90) -- (94.40,164.68);
+\draw[draw=black!70,line width=0.6bp] (99.39,150.90) -- (99.39,164.68);
+\draw[ol,line width=0.9bp,fill=black!78] (98.56,120.16) rectangle (104.39,131.82);
+\draw[ol,line width=1bp,fill=black!22] (143.61,150.90) rectangle (178.59,164.68);
+\draw[draw=black!70,line width=0.6bp] (148.61,150.90) -- (148.61,164.68);
+\draw[draw=black!70,line width=0.6bp] (153.60,150.90) -- (153.60,164.68);
+\draw[draw=black!70,line width=0.6bp] (158.60,150.90) -- (158.60,164.68);
+\draw[draw=black!70,line width=0.6bp] (163.60,150.90) -- (163.60,164.68);
+\draw[draw=black!70,line width=0.6bp] (168.60,150.90) -- (168.60,164.68);
+\draw[draw=black!70,line width=0.6bp] (173.59,150.90) -- (173.59,164.68);
+\draw[ol,line width=0.9bp,fill=black!78] (143.61,120.16) rectangle (149.44,131.82);
+\draw[ext] (100.39,82.00) -- (40,82.00) (90.39,506.00) -- (40,506.00);
+\draw[dim] (48,82.00) -- (48,506.00);
+\node[rotate=90,s,anchor=base] at (36,294.00) {높이 40 m};
+\draw[ext] (104.39,79.00) -- (104.39,58) (143.61,79.00) -- (143.61,58);
+\draw[dim] (104.39,64) -- (143.61,64);
+\node[anchor=base west,s] at (155.61,72) {직경 3.7 m};
+\fill[black!62] (149.44,125.99) circle [radius=2.6bp];
+\draw[ld] (149.44,125.99) -- (180.00,114.00) -- (196,114.00);
+\node[anchor=base west] at (204,122.00) {RCS (냉가스, 자세 제어)};
+\fill[black!62] (178.59,157.79) circle [radius=2.6bp];
+\draw[ld] (178.59,157.79) -- (180.00,170.00) -- (196,170.00);
+\node[anchor=base west] at (204,178.00) {그리드 핀 4장, ±25°};
+\fill[black!62] (137.61,272.80) circle [radius=2.6bp];
+\draw[ld] (137.61,272.80) -- (180.00,256.00) -- (196,256.00);
+\node[anchor=base west] at (204,264.00) {건조 질량 24 t};
+\node[anchor=base west] at (204,294.00) {추진제 최대 8.5 t};
+\fill[black!62] (148.91,421.20) circle [radius=2.6bp];
+\draw[ld] (148.91,421.20) -- (180.00,394.00) -- (196,394.00);
+\node[anchor=base west] at (204,402.00) {착륙 다리 4개};
+\node[anchor=base west,s] at (204,432.00) {전개 2.3 s};
+\fill[black!62] (128.77,515.54) circle [radius=2.6bp];
+\draw[ld] (128.77,515.54) -- (180.00,468.00) -- (196,468.00);
+\node[anchor=base west] at (204,476.00) {엔진 1기, 845 kN};
+\node[anchor=base west,s] at (204,506.00) {스로틀 40–100 \%};
+\node[anchor=base west,s] at (204,536.00) {TVC ±6°};
+\node[anchor=base west,g] at (6,614) {가상 기체 (풍동\hspace{0.2em}$\cdot$\hspace{0.2em}비행 자료로 검증하지 않음)};
+\node[pl] at (476,30) {b};
+\node[pt] at (510,30) {시뮬레이션의 구성 (블록선도)};
+\draw[sig] (478,125) -- (646,125);
+\node at (562,110) {$\mathbf{a}\in\mathbb{R}^{12}$};
+\node[g] at (562,156) {명령 (50 ms)};
+\draw[blk,fill=white] (646,54) rectangle (922,196);
+\node[font=\fz{25}] at (784.0,89) {구동기 모델};
+\node[g] at (784.0,122) {점화 지연 0.45 s};
+\node[g] at (784.0,151) {스로틀 변화 +1.8, −3.0 /s};
+\node[g] at (784.0,180) {TVC 24°/s, 핀 45°/s};
+\draw[sig] (922,125) -- (958,125);
+\draw[blk,fill=white] (958,54) rectangle (1234,196);
+\node[font=\fz{25}] at (1096.0,89) {힘과 모멘트};
+\node[g] at (1096.0,122) {추력 (외기압 보정), 중력};
+\node[g] at (1096.0,151) {몸체 항력\hspace{0.2em}$\cdot$\hspace{0.2em}횡력};
+\node[g] at (1096.0,180) {그리드 핀 양력\hspace{0.2em}$\cdot$\hspace{0.2em}항력};
+\draw[sig] (1234,125) -- (1270,125);
+\draw[blk,fill=white] (1270,54) rectangle (1570,196);
+\node[font=\fz{25}] at (1420.0,114) {6자유도 강체 운동};
+\node[g] at (1420.0,152) {가변 질량\hspace{0.2em}$\cdot$\hspace{0.2em}쿼터니언};
+\draw[sig] (1570,125) -- (1686,125);
+\node at (1632,110) {기체 상태};
+\node[g] at (1644,156) {(센서로)};
+\draw[draw=black,line width=1.2bp,-{Stealth[length=11bp,width=8bp]}] (1584,125) -- (1584,216) -- (1196,216) -- (1196,196);
+\fill (1584,125) circle [radius=3.2bp];
+\draw[blk,fill=white] (640,230) rectangle (1150,274);
+\node[font=\fz{23}] at (895,260) {환경: ISA 표준 대기, 바람 (평균풍 + 전단 + 돌풍)};
+\draw[draw=black,line width=1.2bp,-{Stealth[length=11bp,width=8bp]}] (1040,230) -- (1040,196);
+\node[pl] at (476,322) {c};
+\node[pt] at (510,322) {착륙 시나리오 (개념도, 축척 아님)};
+\draw[ax] (540,566) -- (540,342);
+\node[anchor=base west,s] at (554,364) {고도};
+\draw[ax] (540,566) -- (1676,566);
+\node[anchor=base east,s] at (1676,552) {시간};
+\fill[cnav] (1440,566) rectangle (1560,574);
+\node[anchor=base west] at (1572,600) {착륙장};
+\draw[draw=cnav,line width=2bp,dash pattern=on 9bp off 5bp] (632,424) -- (812,478);
+\draw[draw=cfix,line width=3bp] (812,478) .. controls (1000,534) and (1300,566) .. (1500,566);
+\begin{scope}[shift={(632.00,387.45)}]
+\draw[ol,line width=0.8bp,fill=black!38] (-3.15,29.58) -- (-3.15,9.35) -- (-4.42,28.90) -- cycle;
+\draw[ol,line width=0.8bp,fill=black!45] (-8.42,-23.30) rectangle (-3.15,-20.90);
+\draw[ol,line width=0.8bp,fill=black!38] (3.15,29.58) -- (3.15,9.35) -- (4.42,28.90) -- cycle;
+\draw[ol,line width=0.8bp,fill=black!45] (3.15,-23.30) rectangle (8.42,-20.90);
+\draw[ol,line width=0.9bp,fill=black!78] (-1.36,34.00) -- (1.36,34.00) -- (2.12,36.55) -- (-2.12,36.55) -- cycle;
+\draw[ol,line width=1.1bp,fill=white] (-3.15,-34.00) rectangle (3.15,34.00);
+\fill[black!78] (-3.15,-34.00) rectangle (3.15,-29.58);
+\fill[black!38] (-3.15,30.26) rectangle (3.15,34.00);
+\draw[ol,line width=1.1bp] (-3.15,-34.00) rectangle (3.15,34.00);
+\end{scope}
+\begin{scope}[shift={(1034.27,489.93)}]
+\fill[cfix!40] (-2.72,36.55) -- (2.72,36.55) -- (0,56.95) -- cycle;
+\fill[cfix] (-1.53,36.55) -- (1.53,36.55) -- (0,48.38) -- cycle;
+\draw[ol,line width=0.8bp,fill=black!38] (-3.15,29.58) -- (-3.15,9.35) -- (-4.42,28.90) -- cycle;
+\draw[ol,line width=0.8bp,fill=black!45] (-8.42,-23.30) rectangle (-3.15,-20.90);
+\draw[ol,line width=0.8bp,fill=black!38] (3.15,29.58) -- (3.15,9.35) -- (4.42,28.90) -- cycle;
+\draw[ol,line width=0.8bp,fill=black!45] (3.15,-23.30) rectangle (8.42,-20.90);
+\draw[ol,line width=0.9bp,fill=black!78] (-1.36,34.00) -- (1.36,34.00) -- (2.12,36.55) -- (-2.12,36.55) -- cycle;
+\draw[ol,line width=1.1bp,fill=white] (-3.15,-34.00) rectangle (3.15,34.00);
+\fill[black!78] (-3.15,-34.00) rectangle (3.15,-29.58);
+\fill[black!38] (-3.15,30.26) rectangle (3.15,34.00);
+\draw[ol,line width=1.1bp] (-3.15,-34.00) rectangle (3.15,34.00);
+\end{scope}
+\begin{scope}[shift={(1269.65,518.67)}]
+\fill[cfix!40] (-2.72,36.55) -- (2.72,36.55) -- (0,50.15) -- cycle;
+\fill[cfix] (-1.53,36.55) -- (1.53,36.55) -- (0,44.44) -- cycle;
+\draw[draw=black!72,line width=2.4bp,line cap=round] (-3.15,29.92) -- (-10.95,35.97);
+\draw[draw=black!72,line width=1.3bp,line cap=round] (-3.15,21.08) -- (-7.44,33.25);
+\draw[ol,line width=0.8bp,fill=black!45] (-8.42,-23.30) rectangle (-3.15,-20.90);
+\draw[draw=black!72,line width=2.4bp,line cap=round] (3.15,29.92) -- (10.95,35.97);
+\draw[draw=black!72,line width=1.3bp,line cap=round] (3.15,21.08) -- (7.44,33.25);
+\draw[ol,line width=0.8bp,fill=black!45] (3.15,-23.30) rectangle (8.42,-20.90);
+\draw[ol,line width=0.9bp,fill=black!78] (-1.36,34.00) -- (1.36,34.00) -- (2.12,36.55) -- (-2.12,36.55) -- cycle;
+\draw[ol,line width=1.1bp,fill=white] (-3.15,-34.00) rectangle (3.15,34.00);
+\fill[black!78] (-3.15,-34.00) rectangle (3.15,-29.58);
+\fill[black!38] (-3.15,30.26) rectangle (3.15,34.00);
+\draw[ol,line width=1.1bp] (-3.15,-34.00) rectangle (3.15,34.00);
+\end{scope}
+\begin{scope}[shift={(1500.00,528.26)}]
+\draw[draw=black!72,line width=2.4bp,line cap=round] (-3.15,29.92) -- (-15.64,37.74);
+\draw[draw=black!72,line width=1.3bp,line cap=round] (-3.15,21.08) -- (-10.02,34.22);
+\draw[ol,line width=0.8bp,fill=black!45] (-8.42,-23.30) rectangle (-3.15,-20.90);
+\draw[draw=black!72,line width=2.4bp,line cap=round] (3.15,29.92) -- (15.64,37.74);
+\draw[draw=black!72,line width=1.3bp,line cap=round] (3.15,21.08) -- (10.02,34.22);
+\draw[ol,line width=0.8bp,fill=black!45] (3.15,-23.30) rectangle (8.42,-20.90);
+\draw[ol,line width=0.9bp,fill=black!78] (-1.36,34.00) -- (1.36,34.00) -- (2.12,36.55) -- (-2.12,36.55) -- cycle;
+\draw[ol,line width=1.1bp,fill=white] (-3.15,-34.00) rectangle (3.15,34.00);
+\fill[black!78] (-3.15,-34.00) rectangle (3.15,-29.58);
+\fill[black!38] (-3.15,30.26) rectangle (3.15,34.00);
+\draw[ol,line width=1.1bp] (-3.15,-34.00) rectangle (3.15,34.00);
+\end{scope}
+\draw[draw=cnav,line width=1.6bp,fill=white] (812,478) circle [radius=6bp];
+\node[anchor=base west] at (668,374) {\textbf{시작} (엔진 끔)};
+\node[anchor=base west,g] at (668,404) {고도 0.5–4 km, 하강 속도 60–224 m/s};
+\node[anchor=base west] at (788,516) {\textbf{점화}};
+\node[anchor=base west] at (1062,452) {\textbf{감속 연소}};
+\node[anchor=base west,g] at (1062,481) {추력, TVC, 핀, RCS};
+\node[anchor=base west] at (1298,489) {\textbf{다리 전개}};
+\node[anchor=base west,g] at (1298,518) {명령 뒤 2.3 s};
+\node[anchor=base west] at (1532,500) {\textbf{접지}};
+\node[anchor=base west,g] at (1532,529) {60 s 이내};
+\draw[draw=black!62,line width=1bp] (632,590) -- (1500,590) (632,583) -- (632,597) (812,583) -- (812,597) (1500,583) -- (1500,597);
+\node at (722,624) {무동력 하강};
+\node at (1156,624) {감속 연소 (최소 추력에서도 추력 대 중량비 0.93–1.26)};
+\end{tikzpicture}
+\end{document}

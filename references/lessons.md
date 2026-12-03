@@ -91,6 +91,20 @@ See `figures.md` section 7 for the list. The two that cost the most time:
   ("이 줄만 빼줘") mean change exactly that and leave the rest, including the notes, alone.
 - Asked whether a tool or rule set was used on a given pass, answer exactly which slides and which pass.
 
+## Lessons from the skill's own first use
+
+- **Permission dialogs.** Rendering through PowerPoint put a "파일 액세스 부여" dialog on the presenter's screen at
+  every run: "powerpoint 접근 허용 내가 계속 해야 하잖아. 내가 일일이 그런거 신경 안 쓰게 작업해." → the skill
+  draws its own previews; no step may start an application, install something or raise a system prompt.
+- **Thin output.** The first deck a fresh assistant built from an abstract had the right frame but small, plain
+  figures in white space: "퀄리티가 학회 피피티에 비교해서 떨어지는 것 같은데". The frame is the easy part; the
+  reference talk's quality is in its figures (full canvas, panels, dozens of real labels) and its full pages. → the
+  real figure sources are in `examples/kspe2026/tikz/`, the bar is written down in SKILL.md, and the builder
+  reports how full each slide is.
+- **Fonts.** The template first forced 맑은 고딕, while the presenter's PowerPoint shows the reference file's
+  Hangul in Nanum Gothic (the file declares Arial and lets the machine substitute). The same declaration and
+  letter spacing as the reference file are now used, so new decks look like it on the same machine.
+
 ## Honesty rules that shaped the wording
 
 The project behind the reference talk had written rules; they are good practice for any lab talk.

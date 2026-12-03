@@ -17,10 +17,10 @@
 | `scripts/labdeck.py` | 발표자료를 만드는 Python 라이브러리 |
 | `scripts/labplot.py` | 결과 그래프용 matplotlib 설정 |
 | `scripts/build_tikz.py` | TikZ 그림을 슬라이드용 PNG로 조판 |
-| `scripts/render.py` | 만든 파일을 이미지로 뽑아 눈으로 확인 |
+| `scripts/render.py`, `preview.py` | 만든 파일을 이미지로 그려 눈으로 확인 (PowerPoint 불필요) |
 | `scripts/notes.py` | 대본 시간 계산, 노트 내보내기와 새 사본에 적용 |
 | `examples/sample/` | 가상의 주제로 만든 15장짜리 예시와 그 빌드 스크립트 |
-| `examples/kspe2026/` | 기준이 되는 KSPE 2026 발표의 슬라이드 이미지 |
+| `examples/kspe2026/` | 기준이 되는 KSPE 2026 발표의 슬라이드 이미지와 그림 원본(TikZ) |
 
 ## 설치
 
@@ -36,7 +36,7 @@ git clone git@github.com:choidol0208/lab-conference-slides-skill.git ~/.claude/s
 pip install python-pptx pillow matplotlib
 ```
 
-있으면 좋은 것: MacTeX 또는 TeX Live(XeLaTeX, 그림 조판용), poppler(`pdftoppm`), Microsoft PowerPoint 또는 LibreOffice(렌더링 확인용).
+그림 조판에는 MacTeX 또는 TeX Live(XeLaTeX)와 poppler(`pdftoppm`)가 필요합니다. PowerPoint는 없어도 됩니다.
 
 ## 쓰는 법
 
@@ -81,4 +81,5 @@ python3 scripts/make_template.py
 - `assets/frame/`의 로고는 각 기관(한국항공대학교, 한국연구재단)의 것이고, `examples/kspe2026/`은 실제 발표 슬라이드입니다. 저장소를 공개로 바꾸기 전에 이 두 폴더를 그대로 둘지 먼저 확인하세요.
 - `examples/sample/`의 수치는 모두 배치 확인용으로 지어낸 값입니다.
 - 스킬은 이미 있는 파일을 덮어쓰지 않습니다. PowerPoint에서 손으로 고치던 파일이 지워지는 일을 막기 위해서입니다.
-- Mac에서 `scripts/render.py`는 PowerPoint로 PDF를 뽑습니다. PowerPoint가 "파일 액세스 부여" 창을 띄우면 `~/.cache/labdeck-render` 폴더를 한 번 허용해 주세요. 그 뒤로는 묻지 않습니다. 허용하지 않으면 스크립트는 잠시 기다렸다가 렌더링 없이 끝납니다.
+- `scripts/render.py`는 PowerPoint를 띄우지 않고 슬라이드 이미지를 직접 그립니다. 파일 접근 허용 창 같은 것이 뜨지 않습니다. PowerPoint로 직접 뽑고 싶을 때만 `--powerpoint`를 붙이세요.
+- 그림의 글꼴은 학회 발표 때와 같은 Noto Sans CJK KR입니다. `assets/tikz/fonts/`에 `NotoSansCJK-Regular.ttc`, `NotoSansCJK-Bold.ttc`를 넣어 두거나 글꼴을 설치해 두면 그대로 쓰고, 없으면 Arial과 시스템 한글 고딕으로 대신합니다(용량이 커서 저장소에는 넣지 않았습니다).

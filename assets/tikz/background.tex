@@ -1,0 +1,58 @@
+% Starting point for a background figure that brings an outsider up to speed in one look (compare
+% examples/kspe2026/tikz/real.tex and annvs.tex): what the thing does in the system (a), how the established
+% method works (b), and what goes wrong with it (c), each as a schematic of the thing itself.
+% Build:  python3 scripts/build_tikz.py background.tex out/background.png
+\input{pre.tex}
+\begin{document}
+\begin{tikzpicture}[lab]
+\path[use as bounding box] (0,0) rectangle (1688,400);
+
+% ================= (a) where the estimator sits
+\panel{6}{28}{a}{자세 제어 루프와 상태 추정}
+\draw[blk,fill=white] (20,80) rectangle (190,150);     \node[t] at (105,124) {센서};
+\draw[trained] (270,80) rectangle (470,150);            \node[t] at (370,124) {\textbf{상태 추정}};
+\draw[blk,fill=white] (270,250) rectangle (470,320);   \node[t] at (370,294) {제어기};
+\draw[blk,fill=white] (20,250) rectangle (190,320);    \node[t] at (105,294) {기체};
+\draw[sig] (190,115) -- (270,115);  \node[n] at (230,100) {$\mathbf{y}$};
+\draw[sig] (370,150) -- (370,250);  \node[anchor=base west,n] at (382,196) {$\hat{\mathbf{x}}$};
+\node[anchor=base west,n] at (382,224) {자세\md 각속도};
+\draw[sig] (270,285) -- (190,285);  \node[n] at (230,270) {$\mathbf{u}$};
+\draw[sig] (105,250) -- (105,150);
+\node[anchor=base west,n] at (20,362) {측정값 $\mathbf{y}$에는 잡음과 편향이 섞임};
+\node[anchor=base west,n] at (20,390) {제어기는 추정값 $\hat{\mathbf{x}}$만 사용};
+
+% ================= (b) the established method
+\panel{560}{28}{b}{기존 방법: 확장 칼만 필터 [1]}
+\draw[blk,fill=white] (580,80) rectangle (820,190);
+\node[t] at (700,118) {예측};
+\node[s] at (700,152) {운동 모델 $f(\hat{\mathbf{x}},\mathbf{u})$};
+\node[s] at (700,180) {공분산 $\mathbf{Q}$};
+\draw[blk,fill=white] (900,80) rectangle (1140,190);
+\node[t] at (1020,118) {갱신};
+\node[s] at (1020,152) {이득 $\mathbf{K}$, 측정 $\mathbf{y}$};
+\node[s] at (1020,180) {공분산 $\mathbf{R}$};
+\draw[sig] (820,115) -- (900,115);
+\draw[sig] (900,160) -- (820,160);
+\draw[sig] (1020,80) -- (1020,56) -- (1100,56);   \node[anchor=base west,n] at (1108,63) {$\hat{\mathbf{x}}$};
+\draw[call] (700,190) -- (700,236) (1020,190) -- (1020,236) (700,236) -- (1020,236);
+\draw[cfb,line width=1.4bp] (590,260) rectangle (1130,356);
+\node[text=cfb] at (860,296) {$f$, $\mathbf{Q}$, $\mathbf{R}$를 사람이 정함};
+\node[text=cfb] at (860,334) {잡음 수준이 바뀌면 다시 조정};
+\draw[call,cfb] (860,236) -- (860,260);
+\node[anchor=base west,n] at (580,390) {그림은 개념도};
+
+% ================= (c) what goes wrong
+\panel{1210}{28}{c}{모델 오차와 추정 오차 (개념도)}
+\begin{scope}[shift={(1280,306)}]
+  \draw[line width=1.1bp,-{Stealth[length=9bp,width=7bp]}] (0,0) -- (390,0);
+  \draw[line width=1.1bp,-{Stealth[length=9bp,width=7bp]}] (0,0) -- (0,-240);
+  \node at (195,38) {시간};
+  \node[rotate=90] at (-28,-120) {자세 추정 오차};
+  \draw[cgrey,line width=2.4bp] plot[domain=0:370,samples=50] (\x,{-28-10*sin(\x*3)});
+  \draw[cfb,line width=2.4bp] plot[domain=0:370,samples=50] (\x,{-28-0.0013*\x*\x-10*sin(\x*3)});
+  \node[anchor=base west,text=cfb] at (96,-190) {모델 오차 큼};
+  \node[anchor=base west,text=cgrey] at (40,-66) {모델 오차 작음};
+\end{scope}
+\node[anchor=base west,n] at (1250,392) {오차가 누적되면 제어 성능 저하};
+\end{tikzpicture}
+\end{document}

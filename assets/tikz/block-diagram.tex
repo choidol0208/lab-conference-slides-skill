@@ -1,7 +1,8 @@
-% Starting point for a block diagram that carries a method slide on its own (full width, 1688 px).
-% Copy this file, rename the blocks, keep the grammar:
+% Starting point for a block diagram that carries a method slide on its own (full width, 1688 px); the real thing it
+% imitates is examples/kspe2026/tikz/loop-ko.tex. Copy this file, rename the blocks, keep the grammar:
 %   signals are arrows with the symbol and its dimension above and the plain name below,
-%   every block has a title and at most three short lines, tints say what is fixed and what is designed or trained,
+%   every block has a title and two or three short lines of real parameters, or a small sketch of what is inside,
+%   tints say what is fixed and what is designed or trained,
 %   the dashed path is something used only offline (training, calibration, tuning), and the legend explains the tints.
 % Build:  python3 scripts/build_tikz.py block-diagram.tex out/block-diagram.png
 \input{pre.tex}
@@ -11,30 +12,49 @@
 
 % ---- sensors
 \draw[blk,fill=white] (30,120) rectangle (310,400);
-\node[t] at (170,170) {센서};
-\node at (170,240) {카메라};
-\node at (170,280) {IMU\md 압력};
-\node[s] at (170,330) {(100 Hz)};
+\node[t] at (170,166) {센서};
+\node at (170,226) {자이로 (3축)};
+\node at (170,262) {가속도계 (3축)};
+\node at (170,298) {동압\md 정압};
+\node[s] at (170,346) {200 Hz, 백색 잡음};
+\node[s] at (170,378) {편향 포함};
 
 % ---- a given, fixed part
 \draw[fixed] (480,120) rectangle (800,400);
-\node[t] at (640,170) {\textbf{전처리 모델}};
-\node at (640,250) {상태 변수 1,024개};
-\node[s] at (640,292) {(매개변수 고정)};
+\node[t] at (640,166) {\textbf{전처리 모델}};
+% a small sketch of what the block does: a noisy signal in, a smooth one out
+\begin{scope}[shift={(520,250)}]
+  \draw[black!55,line width=0.9bp] plot[domain=0:100,samples=40] (\x,{-18*sin(\x*3.6)-9*sin(\x*31)-5*cos(\x*47)});
+  \draw[sig,line width=1bp] (110,0) -- (140,0);
+  \draw[cfix,line width=1.8bp] plot[domain=0:100,samples=30] ({150+\x},{-18*sin(\x*3.6)});
+\end{scope}
+\node at (640,330) {상태 변수 1,024개};
+\node[s] at (640,366) {(매개변수 고정)};
 \draw[sig] (310,260) -- (480,260);
 \node at (395,245) {$\mathbf{y}\in\mathbb{R}^{64}$};
 \node[s] at (395,291) {측정값};
 
 % ---- a designed / trained part
 \draw[trained] (970,180) rectangle (1250,340);
-\node[t] at (1110,269) {상태 추정기};
+\node[t] at (1110,246) {상태 추정기};
+\node[s] at (1110,284) {선형, 계수 12,300개};
+\node[s] at (1110,316) {(학습)};
 \draw[sig] (800,260) -- (970,260);
 \node at (885,245) {$\mathbf{z}\in\mathbb{R}^{1024}$};
 \node[s] at (885,291) {특징};
 
 \draw[trained] (1390,180) rectangle (1660,340);
-\node[t] at (1525,250) {제어기};
-\node[s] at (1525,292) {MLP 3\hspace{0.22em}$\times$\hspace{0.22em}256};
+\node[t] at (1525,214) {제어기};
+\begin{scope}                                              % a small multilayer-perceptron glyph
+\foreach \i/\y in {1/248,2/264,3/280} \coordinate (pa\i) at (1462,\y);
+\foreach \i/\y in {1/240,2/256,3/272,4/288} {\coordinate (pb\i) at (1504,\y); \coordinate (pc\i) at (1546,\y);}
+\foreach \i/\y in {1/256,2/272} \coordinate (pd\i) at (1588,\y);
+\foreach \i in {1,2,3} \foreach \j in {1,...,4} \draw[draw=ctr,line width=0.7bp,opacity=0.7] (pa\i) -- (pb\j);
+\foreach \i in {1,...,4} \foreach \j in {1,...,4} \draw[draw=ctr,line width=0.7bp,opacity=0.7] (pb\i) -- (pc\j);
+\foreach \i in {1,...,4} \foreach \j in {1,2} \draw[draw=ctr,line width=0.7bp,opacity=0.7] (pc\i) -- (pd\j);
+\foreach \n in {pa1,pa2,pa3,pb1,pb2,pb3,pb4,pc1,pc2,pc3,pc4,pd1,pd2} \draw[draw=black,line width=1bp,fill=white] (\n) circle [radius=5.5bp];
+\end{scope}
+\node[s] at (1525,326) {MLP 3\hspace{0.22em}$\times$\hspace{0.22em}256};
 \draw[sig] (1250,260) -- (1390,260);
 \node at (1320,245) {$\hat{\mathbf{x}}\in\mathbb{R}^{12}$};
 \node[s] at (1320,291) {상태 추정값};
@@ -48,7 +68,8 @@
 
 % ---- actuators and plant, and the way back
 \draw[blk,fill=white] (1390,450) rectangle (1660,570);
-\node[t] at (1525,520) {구동기};
+\node[t] at (1525,500) {구동기};
+\node[s] at (1525,540) {짐벌\md RCS};
 \draw[sig] (1525,340) -- (1525,450);
 \node[anchor=base west] at (1541,392) {$\mathbf{u}\in\mathbb{R}^{4}$};
 \node[anchor=base west,s] at (1541,424) {명령};

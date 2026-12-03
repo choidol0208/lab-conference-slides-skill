@@ -4,7 +4,11 @@
 Run this only when the frame itself changes (new band image, new logo, another footer colour).
 Decks are built from the finished template with labdeck.py; nobody needs to run this for a normal talk.
 
-    python3 scripts/make_template.py [OUT.pptx]
+    python3 scripts/make_template.py [OUT.pptx] [FRAME_DIR]
+
+FRAME_DIR (default assets/frame) holds band.png, band-cover.png, logo-footer-white.png and logo-color.png: give
+another folder with the same file names to make a template for another institution without touching the skill, and
+pass the result to Deck(template=...).
 
 Layouts written (16:9, 13.333 x 7.5 in; all coordinates below are in slide px on a 1920 x 1080 grid):
   "표지"  cover: light grey page, patterned band, white rounded card for the title, white tab for date / venue / event, colour logo
@@ -25,13 +29,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 FRAME = os.path.join(ROOT, "assets", "frame")
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "assets", "template.pptx")
+if len(sys.argv) > 2:
+    FRAME = os.path.abspath(sys.argv[2])
 
 PX = 6350                                    # EMU per slide px (1920 px = 13.333 in)
 NS = ('xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
       'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
       'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"')
-LATIN, EA = "Arial", "맑은 고딕"
-FONT = '<a:latin typeface="%s"/><a:ea typeface="%s"/><a:cs typeface="%s"/>' % (LATIN, EA, LATIN)
+LATIN, EA = "Arial", "맑은 고딕"            # theme fonts (what "+mn-lt" / the Korean script entry resolve to)
+# Runs declare Arial for everything, as the reference talk file does; PowerPoint substitutes the machine's Korean face.
+FONT = '<a:latin typeface="Arial" pitchFamily="34" charset="0"/><a:ea typeface="Arial" pitchFamily="34" charset="-122"/><a:cs typeface="Arial" pitchFamily="34" charset="-120"/>'
 COLORS = dict(dk1="1C2430", lt1="FFFFFF", dk2="555B64", lt2="E8E9EA", accent1="002770", accent2="0B3D91",
               accent3="12357A", accent4="EB6834", accent5="2A78D6", accent6="D9D9D9", hlink="0563C1", folHlink="954F72")
 
@@ -65,14 +72,14 @@ def slide_number(sid, x, y, w, h):
                      % (NS, sid, xfrm(x, y, w, h), rpr, rpr))
 
 
-def title_ph(sid, x, y, w, h, sz, color, algn, wrap, ph_type="title"):
+def title_ph(sid, x, y, w, h, sz, color, algn, wrap, ph_type="title", spc=0):
     return parse_xml('<p:sp %s><p:nvSpPr><p:cNvPr id="%d" name="Title"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="%s"/></p:nvPr></p:nvSpPr>'
                      '<p:spPr>%s<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>'
                      '<p:txBody><a:bodyPr wrap="%s" lIns="0" tIns="0" rIns="0" bIns="0" rtlCol="0" anchor="ctr"><a:noAutofit/></a:bodyPr>'
                      '<a:lstStyle><a:lvl1pPr marL="0" indent="0" algn="%s" latinLnBrk="0"><a:lnSpc><a:spcPct val="115000"/></a:lnSpc><a:spcBef><a:spcPts val="0"/></a:spcBef><a:buNone/>'
-                     '<a:defRPr lang="ko-KR" sz="%d" b="1"><a:solidFill><a:srgbClr val="%s"/></a:solidFill>%s</a:defRPr></a:lvl1pPr></a:lstStyle>'
+                     '<a:defRPr lang="ko-KR" sz="%d" b="1" kern="0" spc="%d"><a:solidFill><a:srgbClr val="%s"/></a:solidFill>%s</a:defRPr></a:lvl1pPr></a:lstStyle>'
                      '<a:p><a:r><a:rPr lang="ko-KR"/><a:t>제목</a:t></a:r></a:p></p:txBody></p:sp>'
-                     % (NS, sid, ph_type, xfrm(x, y, w, h), wrap, algn, sz, color, FONT))
+                     % (NS, sid, ph_type, xfrm(x, y, w, h), wrap, algn, sz, spc, color, FONT))
 
 
 def clear(layout, name, bg=None):
@@ -151,17 +158,17 @@ for i, lay in enumerate(layouts):
         tree.append(rect(3, "Title Card", 240, 190, 1440, 558, "FFFFFF", geom="roundRect", adj=6452))
         tree.append(rect(4, "Event Tab", 520, 956, 880, 108, "FFFFFF", geom="roundRect", adj=25926))
         tree.append(picture(lay, 5, "Logo", os.path.join(FRAME, "logo-color.png"), 1500, 918, 420, 210))
-        tree.append(title_ph(6, 300, 250, 1320, 200, 3600, "002770", "ctr", "square", ph_type="ctrTitle"))
+        tree.append(title_ph(6, 300, 250, 1320, 200, 3600, "002770", "ctr", "square", ph_type="ctrTitle", spc=60))
     elif i == 5:
         content = lay
         tree = clear(lay, keep[i])
         frame(lay, tree)
-        tree.append(title_ph(6, 36, 12, 1360, 88, 3000, "FFFFFF", "l", "none"))
+        tree.append(title_ph(6, 36, 12, 1360, 88, 3000, "FFFFFF", "l", "none", spc=150))
     elif i == 2:
         divider = lay
         tree = clear(lay, keep[i])
         frame(lay, tree)
-        tree.append(title_ph(6, 70, 448, 1780, 130, 3600, "0B3D91", "ctr", "square"))
+        tree.append(title_ph(6, 70, 448, 1780, 130, 3600, "0B3D91", "ctr", "square", spc=120))
 
 # order in the layout gallery: cover, content, divider
 lst = master._element.find(qn("p:sldLayoutIdLst"))

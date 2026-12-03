@@ -1,54 +1,98 @@
-% Starting point for a multi-panel figure in the manner of a journal figure: bold lower-case panel letters,
-% thin lines, the object itself drawn as a schematic (never an everyday analogy), a hand-set response plot.
-% Panel (a): the thing, to scale, with dimension lines and call-outs.   (b): the process as a strip.
-% Panel (c): a response curve drawn from its equation, so the axis labels stay in the deck's typeface.
+% Starting point for a "set-up on one page" figure: three panels on one 1688 px canvas, in the manner of
+% examples/kspe2026/tikz/sim.tex (read that file too: it is the real thing this one imitates).
+%   (a) the object drawn to scale, with dimension lines and call-outs that carry real numbers
+%   (b) the simulation or test rig as a block diagram, each block with two or three lines of parameters
+%   (c) the scenario or procedure as a schematic curve with its phases named
+% A full-width figure like this carries 25 to 40 labels. If yours has ten, it is not finished.
 % Build:  python3 scripts/build_tikz.py panels.tex out/panels.png
 \input{pre.tex}
 \begin{document}
 \begin{tikzpicture}[lab]
-\path[use as bounding box] (0,0) rectangle (1688,520);
+\path[use as bounding box] (0,0) rectangle (1688,560);
 
-% ================= (a) the object, with dimensions and call-outs
-\panel{30}{44}{a}{시험체 (축척에 맞춤)}
-\draw[blk,fill=black!4] (150,120) rectangle (230,440);            % body
-\draw[blk,fill=black!30] (165,440) -- (215,440) -- (235,480) -- (145,480) -- cycle;   % nozzle
-\draw[dim] (100,120) -- (100,480);
-\node[rotate=90,anchor=base] at (88,300) {길이 1.2 m};
-\draw[dim] (150,96) -- (230,96);
-\node at (190,84) {지름 0.3 m};
-\draw[call] (230,200) -- (300,200);
-\node[anchor=base west] at (310,208) {연소실};
-\node[anchor=base west,s] at (310,242) {압력 최대 3 MPa};
-\draw[call] (225,460) -- (300,460);
-\node[anchor=base west] at (310,468) {노즐};
-\node[anchor=base west,s] at (310,502) {팽창비 8};
+% ================= (a) the vehicle, to scale (1 m = 48 bp), with call-outs
+\panel{6}{28}{a}{기체와 센서 (축척에 맞춤)}
+\begin{scope}[shift={(120,0)}]
+  \draw[blk,fill=black!78] (0,112) -- (14.4,62) -- (28.8,112) -- cycle;                 % nose cone
+  \draw[blk,fill=white] (0,112) rectangle (28.8,470);                                    % body, 0.6 m x 7.5 m
+  \draw[blk,fill=black!12] (0,196) rectangle (28.8,214);                                 % avionics bay
+  \draw[blk,fill=black!40] (-16,440) -- (0,410) -- (0,470) -- (-16,470) -- cycle;        % fins
+  \draw[blk,fill=black!40] (44.8,440) -- (28.8,410) -- (28.8,470) -- (44.8,470) -- cycle;
+  \draw[blk,fill=black!55] (7,470) -- (21.8,470) -- (26,496) -- (2.8,496) -- cycle;      % nozzle
+  \fill[cfix!70] (8,498) -- (20.8,498) -- (14.4,530) -- cycle;                           % plume
+  % dimensions
+  \draw[dim] (-50,62) -- (-50,496);
+  \draw[call] (-58,62) -- (-42,62) (-58,496) -- (-42,496);
+  \node[rotate=90] at (-62,279) {길이 9.0 m};
+  \draw[dim] (0,44) -- (28.8,44);
+  \node[anchor=base west] at (40,52) {지름 0.6 m};
+  % call-outs
+  \fill[black!60] (14.4,205) circle [radius=2.2bp];  \draw[call] (14.4,205) -- (86,205);
+  \node[anchor=base west] at (96,200) {IMU (자이로\md 가속도계)};
+  \node[anchor=base west,s] at (96,234) {200 Hz};
+  \fill[black!60] (14.4,320) circle [radius=2.2bp];  \draw[call] (14.4,320) -- (86,320);
+  \node[anchor=base west] at (96,315) {건조 질량 420 kg};
+  \node[anchor=base west] at (96,349) {추진제 최대 1.1 t};
+  \fill[black!60] (36,446) circle [radius=2.2bp];    \draw[call] (36,446) -- (86,430);
+  \node[anchor=base west] at (96,425) {고정 핀 4장};
+  \fill[black!60] (20,484) circle [radius=2.2bp];    \draw[call] (20,484) -- (86,484);
+  \node[anchor=base west] at (96,479) {엔진 1기, 30 kN};
+  \node[anchor=base west,s] at (96,513) {짐벌 $\pm$5°, 15°/s};
+\end{scope}
+\node[anchor=base west,n] at (6,552) {가상 기체 (예시, 실제 제원 아님)};
 
-% ================= (b) the process as a strip
-\panel{600}{44}{b}{시험 절차}
-\foreach \x/\name/\sub in {600/점화/{0 s},800/정상 연소/{2--10 s},1000/종료/{10 s}} {
-  \draw[blk,fill=white] (\x,150) rectangle (\x+150,250);
-  \node[t] at (\x+75,195) {\name};
-  \node[n] at (\x+75,232) {\sub};
-}
-\draw[sig] (750,200) -- (800,200);
-\draw[sig] (950,200) -- (1000,200);
-\node[anchor=base west,s] at (600,300) {압력\md 추력\md 온도를 1 kHz로 기록};
-\node[anchor=base west,n] at (600,336) {그림은 개념도 (실제 치수 아님)};
+% ================= (b) the simulation as a block diagram
+\panel{560}{28}{b}{시뮬레이션의 구성 (블록선도)}
+\node at (606,116) {$\mathbf{u}\in\mathbb{R}^{4}$};
+\node[s] at (606,160) {명령 (20 ms)};
+\draw[sig] (560,132) -- (690,132);
+\draw[blk,fill=white] (690,60) rectangle (950,204);
+\node[t] at (820,96) {구동기 모델};
+\node[s] at (820,132) {짐벌 15°/s, 지연 20 ms};
+\node[s] at (820,162) {RCS 최소 펄스 10 ms};
+\node[s] at (820,192) {추력 오차 $\pm$2 \%};
+\draw[sig] (950,132) -- (990,132);
+\draw[blk,fill=white] (990,60) rectangle (1250,204);
+\node[t] at (1120,96) {힘과 모멘트};
+\node[s] at (1120,132) {추력\md 중력};
+\node[s] at (1120,162) {공력 (받음각 0--8°)};
+\node[s] at (1120,192) {추력 편심 2 mm};
+\draw[sig] (1250,132) -- (1290,132);
+\draw[blk,fill=white] (1290,60) rectangle (1550,204);
+\node[t] at (1420,118) {6자유도 강체 운동};
+\node[s] at (1420,158) {가변 질량\md 쿼터니언};
+\draw[sig] (1550,132) -- (1684,132);
+\node at (1624,116) {기체 상태};
+\node[s] at (1624,160) {(센서로)};
+\fill (1568,132) circle [radius=2.6bp];
+\draw[sig] (1568,132) -- (1568,226) -- (1210,226) -- (1210,204);
+\draw[blk,fill=white] (690,244) rectangle (1180,290);
+\node at (935,275) {환경: 표준 대기, 바람 (평균풍 + 돌풍 0--12 m/s)};
+\draw[sig] (1070,244) -- (1070,204);
 
-% ================= (c) a response curve from its equation: p(t) = 1 - exp(-t / tau)
-\panel{1220}{44}{c}{계단 응답 (시정수 $\tau$)}
-\begin{scope}[shift={(1270,430)}]                                  % origin of the axes; y still runs down
-  \draw[line width=1bp,-{Stealth[length=9bp,width=7bp]}] (0,0) -- (380,0);
-  \draw[line width=1bp,-{Stealth[length=9bp,width=7bp]}] (0,0) -- (0,-300);
-  \node[anchor=base] at (190,62) {시간 (s)};
-  \node[rotate=90,anchor=base] at (-58,-140) {정규화 압력};
-  \foreach \t/\l in {0/0,120/1,240/2,360/3} { \draw[line width=0.8bp] (\t,0) -- (\t,8); \node[n] at (\t,32) {\l}; }
-  \foreach \v/\l in {0/0,-240/1} { \draw[line width=0.8bp] (0,\v) -- (-8,\v); \node[n,anchor=base east] at (-14,\v+7) {\l}; }
-  \draw[black!30,line width=0.8bp,dash pattern=on 4bp off 4bp] (0,-240) -- (370,-240);
-  \draw[cfix,line width=2.2bp] plot[domain=0:360,samples=60] (\x,{-240*(1-exp(-\x/40))});
-  \draw[ctr,line width=2.2bp] plot[domain=0:360,samples=60] (\x,{-240*(1-exp(-\x/120))});
-  \node[anchor=base west,text=cfix] at (70,-262) {$\tau$ = 0.3 s};
-  \node[anchor=base west,text=ctr] at (200,-150) {$\tau$ = 1.0 s};
+% ================= (c) the scenario as an altitude-time sketch
+\panel{560}{336}{c}{비행 시나리오 (개념도, 축척 아님)}
+\begin{scope}[shift={(620,500)}]
+  \draw[line width=1.2bp,-{Stealth[length=10bp,width=8bp]}] (0,0) -- (1050,0);
+  \draw[line width=1.2bp,-{Stealth[length=10bp,width=8bp]}] (0,0) -- (0,-140);
+  \node[anchor=base west,s] at (10,-128) {고도};
+  \node[anchor=base east,s] at (1046,-12) {시간};
+  \fill[cfix!10] (300,0) rectangle (520,-132);                                           % the gust window
+  \node[n] at (410,-112) {돌풍 구간};
+  \draw[cfix,line width=2.4bp] plot[domain=0:700,samples=60] (\x,{-0.00026*\x*\x});      % powered ascent
+  \draw[cnavy,line width=1.8bp,dash pattern=on 9bp off 5bp] plot[domain=700:960,samples=30] (\x,{-127.4-0.10*(\x-700)+0.0003*(\x-700)*(\x-700)});
+  \draw[line width=1.2bp,fill=white] (0,0) circle [radius=5bp];
+  \draw[line width=1.2bp,fill=white] (410,-43.7) circle [radius=5bp];
+  \draw[line width=1.2bp,fill=white] (700,-127.4) circle [radius=5bp];
+  \node[anchor=base west] at (16,-22) {\textbf{이륙}};
+  \node[anchor=base west] at (428,-12) {\textbf{최대 동압}};
+  \node[anchor=base west,s] at (540,-12) {약 40 s};
+  \node[anchor=base east] at (688,-132) {\textbf{연소 종료}};
+  \node[anchor=base west,s] at (770,-104) {관성 비행};
+  \draw[call] (0,12) -- (0,26) (700,12) -- (700,26) (960,12) -- (960,26);
+  \draw[call] (0,19) -- (960,19);
+  \node at (350,52) {추력 비행 (자세 제어 구간, 0--85 s)};
+  \node[s] at (830,52) {평가에서 제외};
 \end{scope}
 \end{tikzpicture}
 \end{document}

@@ -1,0 +1,97 @@
+\input{pre.tex}
+\definecolor{cexc}{HTML}{E0652A}
+\definecolor{camn}{HTML}{6F4FB8}
+\begin{document}
+\begin{tikzpicture}[x=1bp,y=-1bp,
+  every node/.style={inner sep=0pt,outer sep=0pt,font=\fz{24},anchor=base},
+  pl/.style={font=\fz{30}\bfseries,anchor=base west},
+  pt/.style={font=\fz{26},anchor=base west},
+  s/.style={text=black!70},
+  g/.style={text=black!68,font=\fz{22}},
+  sig/.style={draw=black,line width=1.4bp,-{Stealth[length=12bp,width=8.5bp]}},
+  bx/.style={draw=black,line width=1.4bp,fill=white},
+  pre/.style={draw=cpre,line width=1.8bp},
+  post/.style={draw=cpost,line width=1.8bp}]
+\path[use as bounding box] (0,0) rectangle (1688,356);
+
+% =============================== a: a chemical synapse and what the connectome records
+\node[pl] at (6,30) {a};
+\node[pt] at (40,30) {화학 시냅스와 커넥톰의 기록};
+\draw[pre,line cap=round] (48,138) -- (14,110) (44,138) -- (8,138) (48,138) -- (14,166);
+\draw[pre,line cap=round] (104,138) -- (262,138) -- (304,104) (262,138) -- (312,138) (262,138) -- (304,172);
+\draw[pre,fill=cpre!14] (74,138) circle [radius=30bp];
+\foreach \p in {(304,104),(312,138),(304,172)} \draw[pre,fill=cpre!14,line width=1.5bp] \p circle [radius=9.5bp];
+\foreach \p in {(319,98),(320,110),(327,132),(327,144),(319,166),(320,178)} \fill[cpre] \p circle [radius=2.4bp];
+\draw[post,fill=cpost!12,rounded corners=6bp,line width=1.5bp] (334,86) rectangle (347,190);
+\draw[post,line cap=round] (347,138) -- (400,138);
+\draw[post,fill=cpost!12] (430,138) circle [radius=30bp];
+\draw[post,-{Stealth[length=13bp,width=9.5bp]}] (460,138) -- (512,138);
+\node[text=cpre] at (74,92) {뉴런 $j$};
+\node[text=cpost] at (430,92) {뉴런 $i$};
+\node at (300,74) {시냅스 3개};
+\draw[line width=1bp,draw=black!62,-{Stealth[length=9bp,width=6.5bp]}] (130,120) -- (236,120);
+\node[s] at (183,108) {신호};
+\node[text=cpre] at (300,218) {신경전달물질};
+\node[anchor=base west] at (14,268) {\textbf{커넥톰의 기록}};
+\node[anchor=base west] at (14,302) {방향 $j\rightarrow i$, 시냅스 수 $n_{ij}=3$ [5]};
+\node[anchor=base west] at (14,336) {뉴런 $j$의 신경전달물질 (예측 [20])};
+
+% =============================== b: the model neuron
+\draw[line width=0.8bp,draw=black!30] (536,14) -- (536,346);
+\node[pl] at (554,30) {b};
+\node[pt] at (590,30) {모델 뉴런 $i$ (블록선도)};
+\draw[sig] (566,118) -- (650,118);
+\node at (606,98) {$\phi(v_j)$};
+\draw[bx] (650,88) rectangle (776,148);
+\node[font=\fz{26}] at (713,127) {$\textcolor{cmeas}{W_{ij}}\,\textcolor{cpred}{s_j}$};
+\node[g] at (713,178) {$j$에 대한 합};
+\draw[sig] (776,118) -- (822,118);
+\draw[bx] (840,118) circle [radius=18bp];
+\node at (840,126) {$\Sigma$};
+\draw[sig] (840,196) -- (840,136);
+\node[anchor=base west] at (854,190) {$g_i u_i$ \textcolor{black!70}{(센서 입력)}};
+\draw[sig] (858,118) -- (906,118);
+\draw[bx] (906,76) rectangle (1042,160);
+\node[font=\fz{26}] at (974,127) {$\dfrac{1}{\textcolor{cass}{\tau_i}\,s+1}$};
+\draw[sig] (1042,118) -- (1110,118);
+\node at (1075,98) {$v_i$};
+\draw[bx] (1110,84) rectangle (1182,152);
+% the saturation phi(v) = 3 tanh(v/3) for v >= 0, 0.2 tanh(v/0.2) for v < 0, drawn inside its block
+\draw[draw=black!45,line width=0.8bp] (1118,135) -- (1174,135) (1134,92) -- (1134,146);
+\draw[cass,line width=1.8bp] plot[domain=-1.6:0,samples=24,variable=\v] ({1134+8*\v},{135-13*0.2*tanh(\v/0.2)}) -- plot[domain=0:5,samples=40,variable=\v] ({1134+8*\v},{135-13*3*tanh(\v/3)});
+\node[text=cass,font=\fz{22}] at (1146,178) {$\phi$ (포화)};
+\draw[sig] (1182,118) -- (1232,118);
+\node at (1218,98) {$\phi(v_i)$};
+\node[font=\fz{25}] at (890,254) {$v_i \leftarrow v_i + \alpha_i\,\bigl(\,g_i u_i + \textstyle\sum_j \textcolor{cmeas}{W_{ij}}\,\textcolor{cpred}{s_j}\,\textcolor{cass}{\phi}(v_j) - v_i\,\bigr)$};
+\fill[cmeas] (560,290) rectangle (574,304);
+\node[anchor=base west] at (584,305) {$\textcolor{cmeas}{W_{ij}}\propto n_{ij}$ \textcolor{black!70}{측정값 [5]}};
+\fill[cpred] (870,290) rectangle (884,304);
+\node[anchor=base west] at (894,305) {$\textcolor{cpred}{s_j}$ \textcolor{black!70}{전달물질에서 예측 [20]}};
+\fill[cass] (560,324) rectangle (574,338);
+\node[anchor=base west] at (584,339) {$\textcolor{cass}{\tau_i},\ \textcolor{cass}{\phi}$ \textcolor{black!70}{와 가중치의 정규화는 가정}};
+
+% =============================== c: response of neuron i to a step into neuron j, by the transmitter of neuron j
+\draw[line width=0.8bp,draw=black!30] (1252,14) -- (1252,346);
+\node[pl] at (1270,30) {c};
+\node[pt] at (1306,30) {전달물질에 따른 응답};
+\node[anchor=base west,g] at (1270,62) {뉴런 $j$에 계단 입력, 뉴런 $i$의 $v_i$};
+% x = 1322 + 0.80 t [ms] (0..300), y = 196 - 92 v
+\draw[line width=1.2bp,-{Stealth[length=9bp,width=6.5bp]}] (1322,300) -- (1322,82);
+\draw[line width=1.2bp,-{Stealth[length=9bp,width=6.5bp]}] (1322,300) -- (1580,300);
+\draw[draw=black!45,line width=1bp,dash pattern=on 4bp off 3bp] (1322,196) -- (1568,196);
+\foreach \t/\x in {0/1322,100/1402,200/1482,300/1562}{
+  \draw[line width=1bp] (\x,300) -- (\x,306);
+  \node[font=\fz{21}] at (\x,328) {\t};}
+\foreach \v/\y in {$+1$/104,0/196,$-1$/288}{
+  \draw[line width=1bp] (1316,\y) -- (1322,\y);
+  \node[font=\fz{21},anchor=base east] at (1310,\y+7) {\v};}
+\node[font=\fz{22}] at (1442,352) {시간 (ms)};
+\draw[cexc,line width=2.2bp] plot[domain=0:300,samples=110,variable=\t] ({1322+0.8*\t},{196-92*(1-(1+\t/30)*exp(-\t/30))});
+\draw[black,line width=2.2bp] plot[domain=0:300,samples=110,variable=\t] ({1322+0.8*\t},{196+92*(1-(1+\t/30)*exp(-\t/30))});
+\draw[camn,line width=2.2bp] plot[domain=0:300,samples=110,variable=\t] ({1322+0.8*\t},{196-92*0.2*(1-(100*exp(-\t/100)-30*exp(-\t/30))/70)});
+\node[font=\fz{21},text=cexc,anchor=base west] at (1574,112) {아세틸콜린};
+\node[font=\fz{21},text=camn,anchor=base west] at (1574,170) {도파민 등};
+\node[font=\fz{21},text=camn,anchor=base west] at (1574,194) {(약하고 느림)};
+\node[font=\fz{21},anchor=base west] at (1574,282) {GABA 등};
+\end{tikzpicture}
+\end{document}

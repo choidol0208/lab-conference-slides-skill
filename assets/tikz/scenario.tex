@@ -1,0 +1,38 @@
+% Starting point for the picture beside the motivation items on the objective slide (640 px wide, compare the
+% landing-scenario picture on slide 8 of the reference talk): the situation the study is about, drawn as a free-body
+% style schematic with the quantities the talk will use.
+% Build:  python3 scripts/build_tikz.py scenario.tex out/scenario.png
+\input{pre.tex}
+\begin{document}
+\begin{tikzpicture}[lab]
+\path[use as bounding box] (0,0) rectangle (640,500);
+
+\draw[black!45,line width=1bp,dash pattern=on 8bp off 5bp] (300,30) -- (300,470);          % the commanded direction
+\node[anchor=base west,n] at (310,48) {목표 방향};
+\begin{scope}[shift={(300,262)},rotate=14]                                                  % the vehicle, tilted
+  \draw[blk,fill=black!78] (-16,-170) -- (0,-222) -- (16,-170) -- cycle;
+  \draw[blk,fill=white] (-16,-170) rectangle (16,120);
+  \draw[blk,fill=black!12] (-16,-110) rectangle (16,-92);
+  \draw[blk,fill=black!40] (-34,94) -- (-16,62) -- (-16,120) -- (-34,120) -- cycle;
+  \draw[blk,fill=black!40] (34,94) -- (16,62) -- (16,120) -- (34,120) -- cycle;
+  \draw[black!45,line width=1bp] (0,-222) -- (0,-262);                                        % body axis
+  \begin{scope}[shift={(0,120)},rotate=-9]                                                  % gimballed nozzle and plume
+    \draw[blk,fill=black!55] (-8,0) -- (8,0) -- (13,28) -- (-13,28) -- cycle;
+    \fill[cfix!70] (-9,30) -- (9,30) -- (0,82) -- cycle;
+    \draw[cfix,line width=2.2bp,-{Stealth[length=12bp,width=9bp]}] (0,88) -- (0,36);
+  \end{scope}
+  \fill (0,0) circle [radius=4bp];
+\end{scope}
+\draw[black!70,line width=1bp] (300,62) arc [start angle=-90,end angle=-104,radius=200];        % attitude error arc
+\node[anchor=base west] at (312,100) {자세 오차 $\theta$};
+\node[anchor=base west] at (322,272) {무게중심};
+\draw[call] (286,158) -- (200,158);
+\node[anchor=base east] at (192,165) {IMU};
+\node[anchor=base east,s] at (192,195) {잡음이 큰 측정};
+\draw[call,cfix] (346,430) -- (396,430);
+\node[anchor=base west,text=cfix] at (404,438) {추력 (짐벌각 $\delta$)};
+\foreach \y in {140,185,230} \draw[ctr,line width=1.8bp,-{Stealth[length=11bp,width=8bp]}] (470,\y) -- (392,\y);
+\node[anchor=base west,text=ctr] at (480,192) {바람\md 돌풍};
+\node[anchor=base west,n] at (20,488) {그림은 개념도};
+\end{tikzpicture}
+\end{document}

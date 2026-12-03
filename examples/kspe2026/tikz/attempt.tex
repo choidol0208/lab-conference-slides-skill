@@ -1,0 +1,144 @@
+\input{pre.tex}
+\definecolor{copt}{HTML}{8EA6D4}
+\definecolor{cdn}{HTML}{00256E}
+\begin{document}
+\begin{tikzpicture}[x=1bp,y=-1bp,
+  every node/.style={inner sep=0pt,outer sep=0pt,font=\fz{24},anchor=base},
+  blk/.style={draw=black,line width=1.4bp},
+  sig/.style={draw=black,line width=1.4bp,-{Stealth[length=13bp,width=9bp]}},
+  sg/.style={draw=black,line width=1.3bp,-{Stealth[length=10bp,width=7.5bp]}},
+  dsh/.style={draw=black!62,line width=1.3bp,dash pattern=on 7bp off 4.5bp,-{Stealth[length=12bp,width=8.5bp]}},
+  pl/.style={font=\fz{30}\bfseries,anchor=base west},
+  pt/.style={font=\fz{26},anchor=base west},
+  t/.style={font=\fz{26}},
+  s/.style={text=black!72},
+  lrn/.style={draw=ctr,line width=1.4bp,fill=ctr!10},
+  lt/.style={text=ctr!85!black}]
+\path[use as bounding box] (0,0) rectangle (1688,566);
+
+% =============================== a: the control loop of approach 1
+\node[pl] at (6,30) {a};
+\node[pt] at (40,30) {제어 루프};
+% legend on the title line
+\draw[blk,fill=cfix!9,line width=1bp] (250,10) rectangle (278,34);
+\node[anchor=base west] at (288,30) {고정};
+\draw[lrn,line width=1bp] (370,10) rectangle (398,34);
+\node[anchor=base west] at (408,30) {학습};
+\draw[line width=1.3bp,draw=black!62,dash pattern=on 7bp off 4.5bp] (492,22) -- (542,22);
+\node[anchor=base west] at (552,30) {학습 때만 사용};
+
+% ---- sensors
+\draw[blk,fill=white] (20,80) rectangle (290,420);
+\node[t] at (155,117) {센서};
+\node[anchor=north west] at (32,133) {\includegraphics[width=118bp,height=118bp]{img/eye-scene-1-L.png}};
+\node[anchor=north west] at (160,133) {\includegraphics[width=118bp,height=118bp]{img/eye-scene-1-R.png}};
+\draw[line width=0.6bp] (32,133) rectangle (150,251) (160,133) rectangle (278,251);
+\node at (155,304) {카메라 2개};
+\node at (155,338) {IMU\hspace{0.28em}$\cdot$\hspace{0.28em}대기속도};
+\node at (155,372) {구동기 상태};
+
+% ---- connectome model: wiring fixed, neuron parameters trained
+\draw[blk,fill=cfix!9] (440,80) rectangle (770,420);
+\node[t] at (605,117) {\textbf{초파리 커넥톰 모델}};
+\begin{scope}[shift={(-40,-5)}]
+\node[anchor=north west,opacity=0.72] at (500,140) {\includegraphics[width=290bp,height=179bp]{img/soma-front-a.png}};
+\input{nl.tex}
+\node[font=\fz{20},text=black!68] at (522,322) {입력};
+\node[font=\fz{20},text=black!68] at (768,322) {판독};
+\end{scope}
+\node at (605,346) {뉴런 165,122개};
+\node at (605,376) {연결 25,563,197개 (고정)};
+\draw[lrn,line width=1.2bp] (456,385) rectangle (754,413);
+\node[lt] at (605,408) {뉴런 매개변수 학습 (b)};
+\draw[sig] (290,250) -- (440,250);
+\node at (365,235) {$\mathbf{u}\in\mathbb{R}^{5865}$};
+\node[s] at (365,281) {뉴런 입력};
+
+% ---- linear combination of the descending neurons' outputs (trained together with the model)
+\draw[lrn] (905,214) rectangle (1085,286);
+\node[t] at (995,259) {선형 디코더};
+\draw[sig] (770,250) -- (905,250);
+\node at (838,235) {$\mathbf{r}\in\mathbb{R}^{1314}$};
+\node[s] at (838,281) {하행 뉴런};
+
+% ---- reference controller (training only): its commands are imitated by the model and by the linear combination
+\draw[line width=1.3bp,draw=black!62,dash pattern=on 7bp off 4.5bp] (885,34) rectangle (1105,104);
+\node at (995,62) {기준 제어기};
+\node[s] at (995,93) {(참 상태 입력)};
+\draw[line width=1.3bp,draw=black!62,dash pattern=on 7bp off 4.5bp] (995,104) -- (995,146);
+\draw[dsh] (995,146) -- (770,146);
+\draw[dsh] (995,146) -- (995,214);
+\node[s] at (880,134) {모방 학습 [10]};
+\node[s] at (880,176) {(학습 때만 사용)};
+
+% ---- actuators and plant
+\draw[blk,fill=white] (880,450) rectangle (1110,560);
+\node[t] at (995,486) {구동기};
+\node[s] at (995,518) {엔진 추력\hspace{0.28em}$\cdot$\hspace{0.28em}TVC};
+\node[s] at (995,547) {그리드 핀\hspace{0.28em}$\cdot$\hspace{0.28em}RCS};
+\draw[sig] (995,286) -- (995,450);
+\node[anchor=base west] at (1011,362) {$\mathbf{a}\in\mathbb{R}^{12}$};
+\node[anchor=base west,s] at (1011,394) {명령};
+
+\draw[blk,fill=white] (470,450) rectangle (780,560);
+\node[t] at (625,496) {6자유도 시뮬레이터};
+\node[s] at (625,534) {기체\hspace{0.28em}$\cdot$\hspace{0.28em}대기\hspace{0.28em}$\cdot$\hspace{0.28em}바람};
+\draw[sig] (880,505) -- (780,505);
+\draw[sig] (470,505) -- (155,505) -- (155,420);
+\node at (312,490) {기체 상태};
+\node[s] at (312,538) {제어 주기 50 ms};
+
+% =============================== b: what is trained (one model neuron of cell type t)
+\node[pl] at (1160,30) {b};
+\node[pt] at (1196,30) {학습한 값 (뉴런 모델의 매개변수)};
+% inputs: excitatory and inhibitory sums over the fixed wiring
+\draw[sg] (1168,122) -- (1222,122);
+\draw[sg] (1168,178) -- (1222,178);
+\node[font=\fz{22},s] at (1193,112) {흥분};
+\node[font=\fz{22},s] at (1193,203) {억제};
+\draw[lrn,line width=1.2bp] (1222,102) rectangle (1284,142);
+\node[lt] at (1253,131) {$g^{\mathrm{E}}_{t}$};
+\draw[lrn,line width=1.2bp] (1222,158) rectangle (1284,198);
+\node[lt] at (1253,187) {$g^{\mathrm{I}}_{t}$};
+\draw[sg] (1284,122) -- (1317,142);
+\draw[sg] (1284,178) -- (1317,158);
+\draw[line width=1.3bp,fill=white] (1330,150) circle [radius=15bp];
+\node[font=\fz{22}] at (1330,158) {$\Sigma$};
+\draw[sg,draw=ctr] (1330,92) -- (1330,135);
+\node[lt] at (1330,82) {$b_{t}$};
+\draw[sg] (1345,150) -- (1372,150);
+\draw[line width=1.3bp,fill=white] (1372,119) rectangle (1496,181);
+\node[font=\fz{24}] at (1434,157) {$\dfrac{1}{{\color{ctr!85!black}\tau_{t}}\,s+1}$};
+\draw[sg] (1496,150) -- (1520,150);
+\draw[line width=1.3bp,fill=white] (1520,128) rectangle (1566,172);
+\node[font=\fz{26}] at (1543,159) {$\varphi$};
+\draw[sg] (1566,150) -- (1590,150);
+\draw[lrn,line width=1.2bp] (1590,130) rectangle (1646,170);
+\node[lt] at (1618,159) {$h_{t}$};
+\draw[sg] (1646,150) -- (1686,150);
+\node[font=\fz{22},s] at (1253,232) {입력 이득};
+\node[font=\fz{22},s,anchor=base west] at (1348,82) {편향};
+\node[font=\fz{22},s] at (1434,232) {시정수};
+\node[font=\fz{22},s] at (1543,232) {포화};
+\node[font=\fz{22},s] at (1626,232) {출력 이득};
+
+% one set of values per cell type, shared by every neuron of that type
+\node[anchor=base west] at (1168,296) {세포 유형마다 한 묶음, 같은 유형은 공유 [6]};
+\foreach \x in {1183,1203,1223,1243} \draw[draw=black!70,line width=1bp,fill=copt] (\x,338) circle [radius=7.5bp];
+\node at (1266,344) {$\cdots$};
+\node[anchor=base west] at (1288,346) {Tm3 {\color{black!62}2,054개}};
+\draw[sg] (1452,338) -- (1484,338);
+\draw[lrn,line width=1.2bp] (1486,318) rectangle (1682,358);
+\node[lt,font=\fz{23}] at (1584,346) {$(g^{\mathrm{E}},\,g^{\mathrm{I}},\,b,\,\tau,\,h)$};
+\foreach \x in {1183,1203} \draw[draw=black!70,line width=1bp,fill=cdn] (\x,388) circle [radius=7.5bp];
+\node[anchor=base west] at (1288,396) {DNp01 {\color{black!62}2개}};
+\draw[sg] (1452,388) -- (1484,388);
+\draw[lrn,line width=1.2bp] (1486,368) rectangle (1682,408);
+\node[lt,font=\fz{23}] at (1584,396) {$(g^{\mathrm{E}},\,g^{\mathrm{I}},\,b,\,\tau,\,h)$};
+\node at (1213,436) {$\vdots$};
+\node at (1584,436) {$\vdots$};
+\node[anchor=base west] at (1168,480) {묶음 11,770개 → 매개변수 \textbf{58,973개}};
+\node[anchor=base west,s] at (1168,512) {연결 수의 0.23 \%\hspace{0.28em}$\cdot$\hspace{0.28em}연결의 가중치는 학습하지 않음};
+\node[anchor=base west,s] at (1168,544) {선형 디코더의 계수 15,780개도 함께 학습};
+\end{tikzpicture}
+\end{document}

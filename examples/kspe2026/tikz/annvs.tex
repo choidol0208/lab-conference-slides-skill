@@ -1,0 +1,47 @@
+\input{pre.tex}
+\begin{document}
+\begin{tikzpicture}[x=1bp,y=-1bp,
+  every node/.style={inner sep=0pt,outer sep=0pt,font=\fz{24},anchor=base},
+  pl/.style={font=\fz{30}\bfseries,anchor=base west},
+  pt/.style={font=\fz{26},anchor=base west},
+  s/.style={text=black!70},
+  io/.style={draw=black,line width=1.2bp,-{Stealth[length=10bp,width=7.5bp]}},
+  un/.style={draw=black,line width=1.3bp,fill=white},
+  ex/.style={draw=cfix!80!black,line width=1.3bp,fill=cfix!28},
+  ih/.style={draw=black,line width=1.3bp,fill=white}]
+\path[use as bounding box] (0,0) rectangle (1688,362);
+\draw[line width=0.8bp,draw=black!30] (852,14) -- (852,350);
+
+% ============================ a: multilayer perceptron
+\node[pl] at (6,30) {a};
+\node[pt] at (40,30) {인공신경망};
+\foreach \i/\y in {1/139,2/185,3/231} \coordinate (a\i) at (250,\y);
+\foreach \i/\y in {1/93,2/139,3/185,4/231,5/277} {\coordinate (b\i) at (390,\y); \coordinate (c\i) at (530,\y);}
+\foreach \i/\y in {1/162,2/208} \coordinate (d\i) at (670,\y);
+\foreach \i in {1,2,3} \foreach \j in {1,...,5} \draw[draw=ctr,line width=0.9bp,opacity=0.62] (a\i) -- (b\j);
+\foreach \i in {1,...,5} \foreach \j in {1,...,5} \draw[draw=ctr,line width=0.9bp,opacity=0.62] (b\i) -- (c\j);
+\foreach \i in {1,...,5} \foreach \j in {1,2} \draw[draw=ctr,line width=0.9bp,opacity=0.62] (c\i) -- (d\j);
+\foreach \i in {1,2,3} {\draw[io] ($(a\i)+(-92,0)$) -- ($(a\i)+(-14,0)$); \draw[un] (a\i) circle [radius=13bp];}
+\foreach \i in {1,...,5} {\draw[un] (b\i) circle [radius=13bp]; \draw[un] (c\i) circle [radius=13bp];}
+\foreach \i in {1,2} {\draw[io] ($(d\i)+(14,0)$) -- ($(d\i)+(92,0)$); \draw[un] (d\i) circle [radius=13bp];}
+\node at (112,193) {입력};
+\node at (806,193) {출력};
+\draw[draw=ctr,line width=1.6bp] (298,336) -- (348,336);
+\node[anchor=base west] at (360,344) {학습으로 정하는 가중치};
+
+% ============================ b: connectome model
+\node[pl] at (880,30) {b};
+\node[pt] at (916,30) {초파리 중추신경계 커넥톰};
+\input{nb.tex}
+\node at (920,180) {입력};
+\node at (1662,178) {출력};
+\draw[ex] (1010,336) circle [radius=10bp];
+\node[anchor=base west] at (1028,344) {흥분성};
+\draw[ih] (1130,336) circle [radius=10bp];
+\node[anchor=base west] at (1148,344) {억제성};
+\draw[draw=cfb,line width=2.2bp,-{Stealth[length=9.5bp,width=7.6bp]}] (1246,336) -- (1296,336);
+\node[anchor=base west] at (1306,344) {되먹임 연결};
+\node[anchor=base west] at (1462,344) {굵기는 시냅스 수};
+
+\end{tikzpicture}
+\end{document}

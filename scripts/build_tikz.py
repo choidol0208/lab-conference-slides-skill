@@ -28,7 +28,13 @@ def main():
     env = dict(os.environ)
     env["TEXINPUTS"] = os.pathsep.join([os.path.dirname(src), KIT, ""])           # the trailing empty entry keeps the TeX defaults
     job = os.path.splitext(os.path.basename(src))[0]
-    r = subprocess.run([xe, "-interaction=nonstopmode", "-halt-on-error", "-output-directory", build, src],
+    # the reference talk's figure typeface (Noto Sans CJK KR) is used when its two font files are at hand
+    wrapper = os.path.join(build, job + ".tex")
+    fonts = next((d for d in (os.path.join(os.path.dirname(src), "fonts"), os.path.join(KIT, "fonts"))
+                  if os.path.exists(os.path.join(d, "NotoSansCJK-Regular.ttc")) and os.path.exists(os.path.join(d, "NotoSansCJK-Bold.ttc"))), None)
+    with open(wrapper, "w", encoding="utf-8") as f:
+        f.write(("\\def\\labfontdir{%s/}" % fonts if fonts else "") + "\\input{%s}\n" % src)
+    r = subprocess.run([xe, "-interaction=nonstopmode", "-halt-on-error", "-output-directory", build, "-jobname", job, wrapper],
                        cwd=os.path.dirname(src), env=env, capture_output=True, text=True)
     pdf = os.path.join(build, job + ".pdf")
     if r.returncode != 0 or not os.path.exists(pdf):

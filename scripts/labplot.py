@@ -18,7 +18,7 @@ House rules these helpers encode (see references/figures.md):
     further configurations, the same colour for the same configuration on every slide
   - no legend box: write the name next to the line in the line's colour; write the key numbers at the points
   - no chart title inside the image (the slide title says it), light grid, no top/right spines, no tick marks
-  - Korean labels; the typeface of the deck
+  - Korean labels, in the figure typeface of the reference talk
 """
 import os
 import matplotlib as mpl
@@ -39,34 +39,31 @@ C = dict(
     ink="#1a2029", ink2="#4d5560", muted="#6a717b", grid="#e4e6ea", axis="#aeb4bd", paper="#ffffff",
 )
 
-_FONT_FILES = [
-    "/Applications/Microsoft PowerPoint.app/Contents/Resources/DFonts/malgun.ttf",
-    "/Applications/Microsoft PowerPoint.app/Contents/Resources/DFonts/malgunbd.ttf",
-    "C:/Windows/Fonts/malgun.ttf", "C:/Windows/Fonts/malgunbd.ttf",
-]
-_FAMILIES = ["Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR", "Apple SD Gothic Neo", "NanumGothic"]
+KIT_FONTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "tikz", "fonts")
 
 
-def korean_font():
-    """The first Korean face that exists here, preferring the one PowerPoint shows the slide text in."""
-    for f in _FONT_FILES:
-        if os.path.exists(f):
-            font_manager.fontManager.addfont(f)
+def figure_fonts():
+    """Font family list for figures: Noto Sans CJK KR (the reference talk's figure face) when it is installed or its
+    files are in assets/tikz/fonts/; otherwise Arial for Latin and digits with the machine's Korean gothic."""
+    for f in ("NotoSansCJK-Regular.ttc", "NotoSansCJK-Bold.ttc"):
+        p = os.path.join(KIT_FONTS, f)
+        if os.path.exists(p):
+            try:
+                font_manager.fontManager.addfont(p)
+            except Exception:
+                pass
     have = {f.name for f in font_manager.fontManager.ttflist}
-    for fam in _FAMILIES:
+    for fam in ("Noto Sans CJK KR", "Noto Sans KR", "Noto Sans CJK JP"):      # a .ttc registers under its first face (JP); the Hangul is the same
         if fam in have:
-            return fam
-    return "DejaVu Sans"
-
-
-def latin_font():
-    have = {f.name for f in font_manager.fontManager.ttflist}
-    return [f for f in ("Arial", "Liberation Sans") if f in have][:1]
+            return [fam]
+    latin = [f for f in ("Arial", "Liberation Sans") if f in have][:1]
+    korean = [f for f in ("Apple SD Gothic Neo", "NanumGothic", "Nanum Gothic", "Malgun Gothic") if f in have][:1]
+    return (latin + korean) or ["DejaVu Sans"]
 
 
 def setup():
     mpl.rcParams.update({
-        "font.family": latin_font() + [korean_font()],     # Arial for Latin and digits, Korean glyphs fall back to the Korean face
+        "font.family": figure_fonts(),
         "font.size": 24 * PX,
         "axes.unicode_minus": False,
         "axes.edgecolor": C["axis"], "axes.linewidth": 1.5 * PX,

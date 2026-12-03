@@ -4,7 +4,7 @@
 %   - One figure = one standalone picture whose size in bp IS its size in slide px (the slide is 1920 x 1080).
 %     Open the picture with [lab] and fix the canvas:  \path[use as bounding box] (0,0) rectangle (1688,600);
 %     In [lab] pictures x runs right and y runs DOWN, so coordinates read like slide coordinates.
-%   - Text is the deck's own typeface (Arial for Latin and digits, Malgun Gothic for Korean); math is serif.
+%   - Text is a plain gothic matching the slides (Noto Sans CJK KR when available); math is serif.
 %     Body labels 24, block titles 26, small notes 20 (use \fz{..}); nothing below 20.
 %   - Draw at the size of the place the figure goes: a figure that carries a slide alone is 1688 bp wide.
 %   - Thin uniform lines (1.4bp), plain rectangles, at most two or three muted colours and a small legend.
@@ -19,23 +19,24 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,calc}
 
-% ---- Latin face: Arial, as on the slides
-\IfFontExistsTF{Arial}{\setmainfont{Arial}}{\IfFontExistsTF{Liberation Sans}{\setmainfont{Liberation Sans}}{\setmainfont{TeX Gyre Heros}}}
+% ---- Typeface. The reference talk's figures are set in Noto Sans CJK KR (Latin and Korean from the same face).
+%      Used when NotoSansCJK-Regular.ttc and -Bold.ttc are in assets/tikz/fonts/ of the skill (or in fonts/ next to
+%      the figure source), which scripts/build_tikz.py checks, or when the family is installed; otherwise
+%      Arial for Latin with the machine's Korean gothic, which is what the slide text itself shows.
 \setmathfont{texgyretermes-math.otf}
-
-% ---- Korean face: the one PowerPoint shows the slide text in, with fall-backs
-\newcommand{\labPPdir}{/Applications/Microsoft PowerPoint.app/Contents/Resources/DFonts/}
-\IfFileExists{\labPPdir malgun.ttf}{%
-  \setCJKmainfont{malgun.ttf}[Path=\labPPdir,BoldFont=malgunbd.ttf]%
-}{\IfFontExistsTF{Malgun Gothic}{%
-  \setCJKmainfont{Malgun Gothic}%
-}{\IfFontExistsTF{Noto Sans CJK KR}{%
-  \setCJKmainfont{Noto Sans CJK KR}%
-}{\IfFontExistsTF{Apple SD Gothic Neo}{%
-  \setCJKmainfont{Apple SD Gothic Neo}%
-}{%
-  \setCJKmainfont{NanumGothic}%
-}}}}
+\newif\iflabnoto
+\ifdefined\labfontdir\labnototrue\fi   % scripts/build_tikz.py defines \labfontdir when it finds the Noto font files
+\iflabnoto
+  \setmainfont{NotoSansCJK-Regular.ttc}[Path=\labfontdir,FontIndex=1,BoldFont=NotoSansCJK-Bold.ttc,BoldFeatures={FontIndex=1},ItalicFont=NotoSansCJK-Regular.ttc,ItalicFeatures={FontIndex=1,FakeSlant=0.16}]
+  \setCJKmainfont{NotoSansCJK-Regular.ttc}[Path=\labfontdir,FontIndex=1,BoldFont=NotoSansCJK-Bold.ttc,BoldFeatures={FontIndex=1}]
+\else
+  \IfFontExistsTF{Arial}{\setmainfont{Arial}}{\IfFontExistsTF{Liberation Sans}{\setmainfont{Liberation Sans}}{\setmainfont{TeX Gyre Heros}}}
+  \IfFontExistsTF{Noto Sans CJK KR}{\setCJKmainfont{Noto Sans CJK KR}}{%
+  \IfFontExistsTF{Noto Sans KR}{\setCJKmainfont{Noto Sans KR}}{%
+  \IfFontExistsTF{Apple SD Gothic Neo}{\setCJKmainfont{Apple SD Gothic Neo}}{%
+  \IfFontExistsTF{NanumGothic}{\setCJKmainfont{NanumGothic}}{%
+  \IfFontExistsTF{Malgun Gothic}{\setCJKmainfont{Malgun Gothic}}{\setCJKmainfont{NanumGothic}}}}}}
+\fi
 \xeCJKsetup{CJKspace=true,CJKecglue={}}
 \xeCJKDeclareCharClass{Default}{"00B7,"2018,"2019,"201C,"201D}
 
@@ -48,11 +49,18 @@
 \definecolor{camb}{HTML}{B88900}   % fourth category
 \definecolor{cvio}{HTML}{6F4FB8}   % fifth category
 \definecolor{cgrey}{HTML}{6B6F76}  % baseline, neutral
+% names used by the figures of the reference talk (examples/kspe2026/tikz)
+\definecolor{cpre}{HTML}{D9652B}   % sending side
+\definecolor{cpost}{HTML}{2F5FB3}  % receiving side
+\definecolor{cmeas}{HTML}{002770}  % measured
+\definecolor{cpred}{HTML}{6F4FB8}  % predicted
+\definecolor{cass}{HTML}{B3540F}   % assumed
 
 % ---- helpers
 \newcommand{\fz}[1]{\fontsize{#1}{#1}\selectfont}
-\newcommand{\md}{\hspace{0.28em}$\cdot$\hspace{0.28em}}                     % middle dot between two words
-\newcommand{\panel}[4]{\node[anchor=base west,font=\fz{24}] at (#1,#2) {\textbf{#3}\hspace{12bp}#4};}
+\newcommand{\md}{\hspace{0.28em}$\cdot$\hspace{0.28em}}                     % middle dot between two words: write A\md B (no spaces around it)
+% panel head as in the reference figures: a 30 px bold letter and a 26 px title
+\newcommand{\panel}[4]{\node[anchor=base west,font=\fz{30}\bfseries] at (#1,#2) {#3};\node[anchor=base west,font=\fz{26}] at (#1+34,#2) {#4};}
 
 \tikzset{
   lab/.style={x=1bp,y=-1bp,every node/.style={inner sep=0pt,outer sep=0pt,font=\fz{24},anchor=base}},

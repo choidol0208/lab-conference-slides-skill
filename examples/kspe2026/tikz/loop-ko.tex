@@ -1,0 +1,104 @@
+\input{pre.tex}
+\newif\ifbuildtwo
+\buildtwotrue
+\begin{document}
+\begin{tikzpicture}[x=1bp,y=-1bp,
+  every node/.style={inner sep=0pt,outer sep=0pt,font=\fz{24},anchor=base},
+  blk/.style={draw=black,line width=1.4bp},
+  sig/.style={draw=black,line width=1.4bp,-{Stealth[length=13bp,width=9bp]}},
+  dsh/.style={draw=black!62,line width=1.3bp,dash pattern=on 7bp off 4.5bp,-{Stealth[length=12bp,width=8.5bp]}},
+  t/.style={font=\fz{26}},
+  s/.style={text=black!72}]
+\path[use as bounding box] (0,0) rectangle (1688,652);
+
+\ifbuildtwo
+% ---- sensors
+\draw[blk,fill=white] (30,85) rectangle (310,425);
+\node[t] at (170,122) {센서};
+\node[anchor=north west] at (44,138) {\includegraphics[width=120bp,height=120bp]{img/eye-scene-1-L.png}};
+\node[anchor=north west] at (176,138) {\includegraphics[width=120bp,height=120bp]{img/eye-scene-1-R.png}};
+\draw[line width=0.6bp] (44,138) rectangle (164,258) (176,138) rectangle (296,258);
+\node at (170,308) {카메라 2개};
+\node at (170,342) {IMU\hspace{0.28em}$\cdot$\hspace{0.28em}대기속도};
+\node at (170,376) {구동기 상태};
+
+% ---- connectome model (fixed)
+\draw[blk,fill=cfix!9] (480,85) rectangle (810,425);
+\node[t] at (645,122) {\textbf{초파리 커넥톰 모델}};
+% brain picture (cell-body positions) behind the wiring sketch
+\node[anchor=north west,opacity=0.72] at (500,140) {\includegraphics[width=290bp,height=179bp]{img/soma-front-a.png}};
+% network drawn inside the block: input neurons (left), recurrent wiring, read-out neurons (right)
+\begin{scope}
+\input{nl.tex}
+\node[font=\fz{20},text=black!68] at (522,322) {입력};
+\node[font=\fz{20},text=black!68] at (768,322) {판독};
+\end{scope}
+\node at (645,354) {뉴런 165,122개};
+\node at (645,385) {연결 25,563,197개};
+\node[s] at (645,414) {(가중치 고정)};
+\draw[sig] (310,255) -- (480,255);
+\node at (395,240) {$\mathbf{u}\in\mathbb{R}^{9647}$};
+\node[s] at (395,286) {뉴런 입력};
+
+% ---- linear decoder of the vehicle state (trained); called the linear state estimator in the appendix
+\draw[blk,fill=ctr!9] (970,175) rectangle (1250,335);
+\node[t] at (1110,264) {선형 디코더};
+\draw[sig] (810,255) -- (970,255);
+\node at (890,240) {$\mathbf{v}\in\mathbb{R}^{10523}$};
+\node[s] at (890,286) {뉴런 상태};
+
+% ---- neural-network controller (trained)
+\draw[blk,fill=ctr!9] (1390,175) rectangle (1660,335);
+\node[t] at (1525,210) {신경망 제어기};
+\begin{scope}
+\foreach \i/\y in {1/246,2/262,3/278} \coordinate (pa\i) at (1462,\y);
+\foreach \i/\y in {1/238,2/254,3/270,4/286} {\coordinate (pb\i) at (1504,\y); \coordinate (pc\i) at (1546,\y);}
+\foreach \i/\y in {1/254,2/270} \coordinate (pd\i) at (1588,\y);
+\foreach \i in {1,2,3} \foreach \j in {1,...,4} \draw[draw=ctr,line width=0.7bp,opacity=0.7] (pa\i) -- (pb\j);
+\foreach \i in {1,...,4} \foreach \j in {1,...,4} \draw[draw=ctr,line width=0.7bp,opacity=0.7] (pb\i) -- (pc\j);
+\foreach \i in {1,...,4} \foreach \j in {1,2} \draw[draw=ctr,line width=0.7bp,opacity=0.7] (pc\i) -- (pd\j);
+\foreach \n in {pa1,pa2,pa3,pb1,pb2,pb3,pb4,pc1,pc2,pc3,pc4,pd1,pd2} \draw[draw=black,line width=1bp,fill=white] (\n) circle [radius=5.5bp];
+\end{scope}
+\node at (1525,322) {MLP 3\hspace{0.22em}$\times$\hspace{0.22em}256};
+\draw[sig] (1250,255) -- (1390,255);
+\node at (1320,240) {$\hat{\mathbf{x}}\in\mathbb{R}^{20}$};
+\node[s] at (1320,286) {상태 추정값};
+
+\ifbuildtwo
+% ---- reference controller (training only)
+\draw[line width=1.3bp,draw=black!62,dash pattern=on 7bp off 4.5bp] (1390,28) rectangle (1660,112);
+\node at (1525,62) {기준 제어기};
+\node[s] at (1525,95) {(참 상태 입력)};
+\draw[dsh] (1525,112) -- (1525,175);
+\node[anchor=base east,s] at (1508,139) {모방 학습 [10]};
+\node[anchor=base east,s] at (1508,166) {(학습 때만 사용)};
+
+\fi
+% ---- actuators and plant
+\draw[blk,fill=white] (1390,480) rectangle (1660,610);
+\node[t] at (1525,522) {구동기};
+\node[s] at (1525,558) {엔진 추력\hspace{0.28em}$\cdot$\hspace{0.28em}TVC};
+\node[s] at (1525,590) {그리드 핀\hspace{0.28em}$\cdot$\hspace{0.28em}RCS};
+\draw[sig] (1525,335) -- (1525,480);
+\node[anchor=base west] at (1541,402) {$\mathbf{a}\in\mathbb{R}^{12}$};
+\node[anchor=base west,s] at (1541,434) {명령};
+
+\draw[blk,fill=white] (760,480) rectangle (1150,610);
+\node[t] at (955,538) {6자유도 시뮬레이터};
+\node[s] at (955,576) {기체\hspace{0.28em}$\cdot$\hspace{0.28em}대기\hspace{0.28em}$\cdot$\hspace{0.28em}바람};
+\draw[sig] (1390,545) -- (1150,545);
+\draw[sig] (760,545) -- (170,545) -- (170,425);
+\node at (465,530) {기체 상태};
+\node[s] at (465,578) {제어 주기 50 ms};
+
+% ---- legend
+\draw[blk,fill=cfix!9,line width=1bp] (30,616) rectangle (58,640);
+\node[anchor=base west] at (68,636) {고정};
+\draw[blk,fill=ctr!9,line width=1bp] (150,616) rectangle (178,640);
+\node[anchor=base west] at (188,636) {학습};
+\ifbuildtwo
+\draw[line width=1.3bp,draw=black!62,dash pattern=on 7bp off 4.5bp] (296,628) -- (346,628);
+\node[anchor=base west] at (356,636) {학습 때만 사용};
+\fi
+\end{tikzpicture}
+\end{document}

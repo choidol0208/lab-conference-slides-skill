@@ -102,14 +102,20 @@ the appendix with its limits stated, not in the main line of the talk.
 
 - **No citations in the source** (an abstract, a progress note): no reference slide and no grey reference line.
   Never invent a citation; ask the presenter for the list and add it when it comes.
+- **Background from textbook knowledge**: when the source does not explain the basics the audience needs, draw
+  them from what any textbook of the field says, as qualitative schematics labelled 개념도, with no numbers of your
+  own. Say in the hand-over which panels rest on general knowledge so the presenter can add a citation.
 - **Only a few numbers**: build the result slides from exactly those numbers (see `figures.md` on end-point
   values) and list, in the hand-over, the raw data that would improve each slide.
 - **Details the source does not state** (how a quantity was computed, where a threshold came from, sensor
   positions): draw the schematic as 개념도, keep the unstated part out of the slide text, and put the open points
   in the hand-over as questions for the presenter.
 - **Another affiliation or funder**: the frame and the closing slide carry this lab's university and funder logos.
-  Pass `logos=[...]` to `closing()` for another funder, and rebuild the template for another institution
+  When the funder is someone else or unknown, pass `logos=[FRAME + "/logo-color.png"]` (university only) or your
+  own list to `closing()`; for another institution make a template from your own frame folder
   (`builder-api.md`, section 7).
+- **Nobody to ask** (a batch run, the presenter away): write the outline and your assumptions at the top of the
+  build script, build the whole deck, and put the open questions in the hand-over.
 
 ## Showing the outline
 

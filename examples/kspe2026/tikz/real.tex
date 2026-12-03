@@ -1,0 +1,65 @@
+\input{pre.tex}
+\definecolor{camber}{HTML}{C08A1E}
+\begin{document}
+\begin{tikzpicture}[x=1bp,y=-1bp,
+  every node/.style={inner sep=0pt,outer sep=0pt,font=\fz{24},anchor=base},
+  pl/.style={font=\fz{30}\bfseries,anchor=base west},
+  pt/.style={font=\fz{26},anchor=base west},
+  s/.style={text=black!68},
+  big/.style={draw=black!45,line width=3bp,-{Stealth[length=15bp,width=13bp]}},
+  stp/.style={draw=black!55,line width=2bp,-{Stealth[length=11bp,width=9bp]}}]
+\path[use as bounding box] (0,0) rectangle (1688,392);
+
+% =============================== a: the animal
+\node[pl] at (6,30) {a};
+\node[pt] at (40,30) {실제 초파리};
+\node[anchor=north west] at (52,56) {\includegraphics[width=236bp,height=255bp]{img/fruitfly-dbcls.png}};
+\draw[draw=white,line width=4.5bp] (168.6,90) ellipse [x radius=30bp,y radius=13bp];
+\draw[draw=cpost!80!black,line width=1.8bp,fill=cpost,fill opacity=0.75] (168.6,90) ellipse [x radius=30bp,y radius=13bp];
+\draw[draw=white,line width=4.5bp] (168.6,146) ellipse [x radius=13bp,y radius=30bp];
+\draw[draw=camber!70!black,line width=1.8bp,fill=camber!55!yellow,fill opacity=0.9] (168.6,146) ellipse [x radius=13bp,y radius=30bp];
+\fill[cpost] (64,340) circle [radius=7bp];
+\node[anchor=base west] at (78,348) {뇌};
+\draw[draw=camber!70!black,line width=1bp,fill=camber!55!yellow] (132,340) circle [radius=7bp];
+\node[anchor=base west] at (146,348) {복부 신경삭};
+\node[s] at (170,382) {몸길이 약 3 mm};
+\draw[big] (346,190) -- (390,190);
+
+% =============================== b: how it is measured
+\node[pl] at (410,30) {b};
+\node[pt] at (446,30) {전자현미경으로 측정};
+% 1 serial sections
+\draw[draw=cpred,line width=1.8bp,fill=cpred!12,rounded corners=10bp] (432,104) rectangle (548,256);
+\foreach \y in {124,142,160,178,196,214,232} \draw[draw=cpred,line width=1bp,dash pattern=on 4bp off 3bp] (440,\y) -- (540,\y);
+\node at (490,300) {연속 절편};
+\draw[stp] (560,180) -- (598,180);
+% 2 electron-microscope images of the sections
+\foreach \x/\hx/\hy in {612/26/30,698/40/42,784/52/54}{
+  \draw[draw=black!55,line width=1.4bp,fill=black!4] (\x,141) rectangle (\x+78,219);
+  \foreach \dx/\dy/\a/\rx/\ry in {18/20/20/11/7,52/22/100/9/6,24/52/60/10/7,58/56/150/11/6,40/36/10/8/6}
+    \draw[draw=black!42,line width=1bp,rotate around={\a:(\x+\dx,141+\dy)}] (\x+\dx,141+\dy) ellipse [x radius=\rx bp,y radius=\ry bp];
+  \draw[draw=camber,line width=1.4bp,fill=camber!45] (\x+\hx,141+\hy) ellipse [x radius=10bp,y radius=7bp];}
+\node at (737,300) {전자현미경 촬영};
+\draw[stp] (874,180) -- (912,180);
+% 3 segmentation in 3-D and proofreading
+\foreach \k in {0,...,4} \draw[draw=black!55,line width=1.4bp,fill=black!4] (926+12*\k,108+12*\k) rectangle (1010+12*\k,192+12*\k);
+\draw[draw=camber,line width=3.4bp,line cap=round] plot[smooth] coordinates {(944,128) (962,150) (984,160) (1002,186) (1024,198) (1040,222)};
+\draw[draw=camber,line width=1.4bp,fill=camber!45] (1042,224) ellipse [x radius=10bp,y radius=7bp];
+\node at (992,300) {3차원 분할과 교정};
+\node[s] at (737,350) {뉴런을 하나하나 추적하고 시냅스를 검출 [5]};
+\draw[big] (1100,190) -- (1144,190);
+
+% =============================== c: the reconstructed nervous system, drawn from the data (cell bodies only)
+\node[pl] at (1166,30) {c};
+\node[pt] at (1202,30) {재구성한 신경계, MaleCNS v1.0};
+\node[anchor=north west] at (1182,50) {\includegraphics[width=266bp,height=336bp]{img/soma-cns.png}};
+\node[anchor=base west] at (1468,104) {뉴런 165,122개};
+\node[anchor=base west] at (1468,138) {연결 25,563,197개};
+\node[anchor=base west,s] at (1468,208) {점 하나가 뉴런 하나};
+\node[anchor=base west,s] at (1468,240) {(세포체의 위치)};
+\fill[cpost] (1476,300) circle [radius=7bp];
+\node[anchor=base west] at (1490,308) {뇌};
+\draw[draw=camber!70!black,line width=1bp,fill=camber!55!yellow] (1476,336) circle [radius=7bp];
+\node[anchor=base west] at (1490,344) {복부 신경삭};
+\end{tikzpicture}
+\end{document}

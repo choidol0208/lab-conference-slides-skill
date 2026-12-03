@@ -3,7 +3,7 @@
 
     python3 scripts/notes.py time  DECK.pptx [--rate 5] [--main-until N]
         Spoken length (Hangul syllables + digits) and time per slide and per section (the section is the title in the band).
-        --main-until N counts slides 1..N as the talk and the rest as back-up (references, appendix).
+        Slides from the first 참고문헌 / 부록 slide on are back-up; --main-until N sets the last slide of the talk by hand.
 
     python3 scripts/notes.py dump  DECK.pptx NOTES.md
         Write every slide's notes to a text file:  "## 12 | 연구 방법 | 평가 방법"  then the notes.
@@ -41,12 +41,22 @@ def notes_of(slide):
     return slide.notes_slide.notes_text_frame.text if slide.has_notes_slide else ""
 
 
+BACKUP = ("참고문헌", "부록", "References", "Appendix", "Backup")
+
+
 def cmd_time(a):
     prs = Presentation(a.deck)
     per, total_main, total_all = {}, 0, 0
+    if a.main_until is None:                              # without the flag: the talk ends before the first reference or appendix slide
+        firsts = [i for i, s in enumerate(prs.slides, 1) if info(s)[0] in BACKUP]
+        a.main_until = firsts[0] - 1 if firsts else None
     print("slide  syll   time  section | title")
     for i, s in enumerate(prs.slides, 1):
         n = syl(notes_of(s)); sec, sub = info(s)
+        if s.slide_layout.name == "표지" or i == 1:
+            sec, sub = "(표지)", ""
+        elif sec in ("목차", "Contents"):
+            sub = ""
         main = a.main_until is None or i <= a.main_until
         total_all += n
         if main:

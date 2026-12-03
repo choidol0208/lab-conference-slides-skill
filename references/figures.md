@@ -4,6 +4,7 @@ The figures decide whether the deck reads as a conference talk or as a class pre
 "논문에서 그림 가져온 것처럼". Budget most of the time here.
 
 ## Contents
+0. Exemplars: the real figures of the reference talk
 1. Which kind of figure
 2. The grammar of a diagram
 3. The TikZ kit
@@ -11,6 +12,27 @@ The figures decide whether the deck reads as a conference talk or as a class pre
 5. Photographs and borrowed pictures
 6. Sizes that fit the slide
 7. Mistakes that were sent back
+
+## 0. Exemplars: the real figures of the reference talk
+
+`examples/kspe2026/tikz/` holds the sources of the figures the presenter accepted, and `examples/kspe2026/fig/`
+their images. They build with the kit (`python3 scripts/build_tikz.py examples/kspe2026/tikz/sim.tex out.png`).
+Before drawing, read the source of the closest two; when in doubt how much a figure should hold, count what these
+hold.
+
+| Source | Slide | What it is | Take from it |
+|---|---|---|---|
+| `sim.tex` (1688 x 626) | 10 | set-up on one page: (a) vehicle to scale with eight call-outs and two dimension lines, (b) simulation block diagram with parameters in every block, (c) scenario curve with pictograms along it and phase brackets | how to pack a whole set-up into one figure; call-out and dimension-line technique; about 35 labels |
+| `loop-ko.tex` (1688 x 652) | 12 | the method as one closed-loop block diagram: thumbnails of real camera images in the sensor block, a network sketch over a picture of the data in the model block, an MLP glyph in the controller, signals with dimensions, dashed training-only block, legend | block-diagram grammar; sketches and pictures inside blocks |
+| `attempt.tex` (1688 x 566) | 11 | (a) a second control loop in the same notation, (b) what was trained: a neuron as a block diagram with the trained quantities in blue and how they are shared | two panels that explain a method variant and its internals |
+| `real.tex` (1688 x 392) | 3 | (a) drawing of the real animal, (b) measurement process as a strip, (c) rendering made from the data itself | the "real thing → how measured → what the data look like" primer |
+| `annvs.tex` (1688 x 362) | 5 | (a) the familiar network, (b) the unfamiliar one, same notation, line legend; the comparison table is a native table under it | side-by-side contrast |
+| `nt.tex` (1688 x 356) | 6 | (a) physical picture, (b) model as a block diagram with its update equation and a provenance legend, (c) response curves computed from the equation | a model slide with equation and response |
+| `census.tex` (904 x 352) | 4 | horizontal bar chart of counts by class, typeset in TikZ with the numbers at the bars | a small data chart that matches the figures around it |
+
+`assets/tikz/` has starting points on a neutral topic in the same manner: `panels.tex` (set-up, after `sim.tex`),
+`block-diagram.tex` (after `loop-ko.tex`), `background.tex` (after `real.tex` / `annvs.tex`), `scenario.tex` (the
+picture beside the motivation items). `examples/sample/build_sample.py` shows them in a deck.
 
 ## 1. Which kind of figure
 
@@ -47,8 +69,9 @@ Taken from journal figures (Nature-style multi-panel figures) and from what the 
   same hue for the same category on every slide; never light and dark steps of one hue.
 - **Emphasis boxes are outlines**, not fills, unless the fill carries meaning.
 - **Words inside a figure are few.** Explanations go to the caption, the items or the script.
-- **Labels are Korean**, in the deck's typeface (Arial + 맑은 고딕); math symbols are serif. English only for terms
-  said in English (TVC, RCS, IMU, MLP, GABA). Write digits as text, not math, so they take the same face.
+- **Labels are Korean**, in a plain gothic that matches the slides (Noto Sans CJK KR, as in the reference talk);
+  math symbols are serif. English only for terms said in English (TVC, RCS, IMU, MLP, GABA). Write digits as text,
+  not math, so they take the same face.
 - **Point the training arrow at the block the slide is about.** Do not put an equation in a block if it looks like
   the standard notation of something else on a neighbouring slide (a "W r + c" read-out was mistaken for the
   network being trained).
@@ -57,7 +80,8 @@ Taken from journal figures (Nature-style multi-panel figures) and from what the 
 
 ## 3. The TikZ kit
 
-`assets/tikz/pre.tex` is the shared preamble: fonts (the PowerPoint pair, with fall-backs), colours, and the styles
+`assets/tikz/pre.tex` is the shared preamble: fonts (Noto Sans CJK KR when its two font files are in
+`assets/tikz/fonts/` or the family is installed, otherwise Arial with the machine's Korean gothic), colours, and the styles
 `blk`, `fixed`, `trained`, `sig`, `dsh`, `dbox`, `dim`, `call`, `t`, `s`, `n`, plus `\panel{x}{y}{a}{제목}` and `\md`
 (a middle dot between words). Read its header comment once.
 
@@ -108,7 +132,8 @@ With three or more series `compare_lines` writes the names at the right end of t
 to the table beside the chart, because values at every point collide (pass `values="points"` to force them).
 `compare_lines` covers configurations over shared conditions on one y axis. For anything else (two panels, bars,
 scatter, time histories) use `setup()`, `fig(w_px, h_px)`, `save()`, `label_line()`, `label_value()` and plain
-matplotlib; `setup()` selects Arial for Latin text and digits and the Korean face for Hangul, like the slides.
+matplotlib; `setup()` selects the figure typeface (Noto Sans CJK KR when available, otherwise Arial with the
+machine's Korean gothic).
 
 - Draw at slide size: `fig(900, 600)` is 900 x 600 px on the slide; text sizes are `24 * PX` and up.
 - Baseline in grey, the method in orange, further configurations blue and green; the same assignment in every chart.

@@ -34,8 +34,14 @@ PX = 6350
 NS = ('xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
       'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
       'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"')
-LATIN, EA = "Arial", "맑은 고딕"
-FONT = '<a:latin typeface="%s"/><a:ea typeface="%s"/><a:cs typeface="%s"/>' % (LATIN, EA, LATIN)
+# Arial for everything, as in the reference talk file: PowerPoint substitutes the machine's Korean face for Hangul
+# (Nanum Gothic on a Mac, Malgun Gothic on Windows). See labfonts.py.
+FONT = '<a:latin typeface="Arial" pitchFamily="34" charset="0"/><a:ea typeface="Arial" pitchFamily="34" charset="-122"/><a:cs typeface="Arial" pitchFamily="34" charset="-120"/>'
+
+
+def spc_for(size_px):
+    """Letter spacing (px) the reference file uses at each type size: tight body text, airy titles."""
+    return 2.4 if size_px >= 60 else (0.9 if size_px >= 40 else (0.6 if size_px >= 26 else (0.5 if size_px >= 22 else 0.0)))
 
 # ---- colours of the house style
 NAVY, BLUE, SAY = "002770", "0B3D91", "12357A"         # titles and heads / table header and divider title / statement line
@@ -93,60 +99,47 @@ def spoken(text):
     return len(re.findall(r"[가-힣0-9]", text))
 
 
-_FONTS = {}
-_CANDIDATES = {
-    ("ea", False): ["/Applications/Microsoft PowerPoint.app/Contents/Resources/DFonts/malgun.ttf", "C:/Windows/Fonts/malgun.ttf",
-                    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/System/Library/Fonts/AppleSDGothicNeo.ttc"],
-    ("ea", True): ["/Applications/Microsoft PowerPoint.app/Contents/Resources/DFonts/malgunbd.ttf", "C:/Windows/Fonts/malgunbd.ttf",
-                   "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", "/System/Library/Fonts/AppleSDGothicNeo.ttc"],
-    ("latin", False): ["/System/Library/Fonts/Supplemental/Arial.ttf", "/Library/Fonts/Arial.ttf", "C:/Windows/Fonts/arial.ttf",
-                       "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"],
-    ("latin", True): ["/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/Library/Fonts/Arial Bold.ttf", "C:/Windows/Fonts/arialbd.ttf",
-                      "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"],
-}
+sys.path.insert(0, HERE)
+import labfonts as LF                                                  # noqa: E402
+
+_FACES = {}
 
 
-def _font(kind, bold):
-    key = (kind, bold)
-    if key not in _FONTS:
-        _FONTS[key] = None
+def _faces(bold):
+    """(Latin face, [Korean faces]) as loaded fonts at 200 px, or (None, []) without Pillow or fonts."""
+    if bold not in _FACES:
+        lat, kor = None, []
         try:
             from PIL import ImageFont
-            for p in _CANDIDATES[key]:
-                if os.path.exists(p):
-                    _FONTS[key] = ImageFont.truetype(p, 200)
-                    break
+            lf = LF.latin_face(bold)
+            lat = ImageFont.truetype(lf[0], 200, index=lf[1]) if lf else None
+            kor = [ImageFont.truetype(p, 200, index=i) for p, i in LF.korean_faces(bold)[1]]
         except Exception:
             pass
-    return _FONTS[key]
+        _FACES[bold] = (lat, kor)
+    return _FACES[bold]
 
 
-def _is_ea(ch):
-    o = ord(ch)
-    return (0x1100 <= o <= 0x11FF or 0x2E80 <= o <= 0xD7FF or 0xF900 <= o <= 0xFAFF or 0xFF00 <= o <= 0xFFEF
-            or 0x2190 <= o <= 0x21FF or 0x2460 <= o <= 0x27BF)        # arrows, circled digits and dingbats come from the Korean face
-
-
-def text_width(text, size_px, bold=False):
-    """Width in px of one line of text set in Arial (Latin) + Malgun Gothic (Korean), as PowerPoint shows it."""
+def text_width(text, size_px, bold=False, spc=None):
+    """Width in px of one line of text as PowerPoint sets it: Arial for Latin, the machine's Korean face for Hangul,
+    plus the letter spacing of that type size. Hangul is measured in the WIDEST Korean face found (Malgun Gothic
+    when it is there), so a line that fits here also fits on a Windows presentation PC."""
+    spc = spc_for(size_px) if spc is None else spc
+    lat, kor = _faces(bool(bold))
     w = 0.0
     for ch in text:
-        ea = _is_ea(ch)
-        f = _font("ea" if ea else "latin", bold)
-        if f is not None:
-            w += f.getlength(ch) / 200.0
-        elif ea:
-            w += 0.94 if 0xAC00 <= ord(ch) <= 0xD7A3 else 1.0
+        if LF.is_ea(ch):
+            w += max(f.getlength(ch) for f in kor) / 200.0 if kor else (1.0 if not 0xAC00 <= ord(ch) <= 0xD7A3 else 0.94)
+        elif lat is not None:
+            w += lat.getlength(ch) / 200.0
         elif ch == " ":
             w += 0.28
-        elif ch.isupper() or ch.isdigit():
-            w += 0.60 if ch.isupper() else 0.556
         else:
-            w += 0.50
-    return w * size_px
+            w += 0.60 if ch.isupper() else (0.556 if ch.isdigit() else 0.50)
+    return w * size_px + spc * len(text)
 
 
-def wrap(text, size_px, width_px):
+def wrap(text, size_px, width_px, spc=None):
     """Break marked-up text into lines as PowerPoint does with Korean word wrap (breaks at spaces only).
     Returns the list of plain-text lines."""
     lines = []
@@ -164,9 +157,9 @@ def wrap(text, size_px, width_px):
         if cur:
             words.append(cur)
         line, lw = "", 0.0
-        space = text_width(" ", size_px)
+        space = text_width(" ", size_px, False, spc)
         for wd in words:
-            ww = sum(text_width(p, size_px, b) for p, b in wd)
+            ww = sum(text_width(p, size_px, b, spc) for p, b in wd)
             wt = "".join(p for p, _ in wd)
             if line and lw + space + ww > width_px:
                 lines.append(line); line, lw = wt, ww
@@ -176,14 +169,17 @@ def wrap(text, size_px, width_px):
     return lines
 
 
-def n_lines(text, size_px, width_px):
-    return len(wrap(text, size_px, width_px))
+def n_lines(text, size_px, width_px, spc=None):
+    return len(wrap(text, size_px, width_px, spc))
 
 
-def runs_xml(text, size_px, color, bold=False, italic=False):
+def runs_xml(text, size_px, color, bold=False, italic=False, spc=None):
     out = []
+    spc = spc_for(size_px) if spc is None else spc
     for t, b, base in parse_markup(text):
         attr = ' b="1"' if (bold or b) else ""
+        if spc:
+            attr += ' kern="0" spc="%d"' % round(spc * 50)
         if italic:
             attr += ' i="1"'
         if base:
@@ -193,17 +189,17 @@ def runs_xml(text, size_px, color, bold=False, italic=False):
     return "".join(out)
 
 
-def para_xml(text, size_px, color, algn="l", bold=False, line_px=None, before_px=0, bullet=None, marL_px=0, indent_px=0, italic=False):
+def para_xml(text, size_px, color, algn="l", bold=False, line_px=None, before_px=0, bullet=None, marL_px=0, indent_px=0, italic=False, spc=None):
     """One paragraph. bullet: None, "dia" (the diamond of level-1 items) or "sq" (the small square of sub-items)."""
     ln = '<a:lnSpc><a:spcPts val="%d"/></a:lnSpc>' % round(line_px * 50) if line_px else '<a:lnSpc><a:spcPct val="115000"/></a:lnSpc>'
     bf = '<a:spcBef><a:spcPts val="%d"/></a:spcBef>' % round(before_px * 50)
     if bullet == "dia":
-        bu = '<a:buClr><a:srgbClr val="%s"/></a:buClr><a:buSzPct val="70000"/><a:buFont typeface="Wingdings" pitchFamily="2" charset="2"/><a:buChar char="v"/>' % INK
+        bu = '<a:buClr><a:srgbClr val="%s"/></a:buClr><a:buSzPct val="75000"/><a:buFont typeface="Wingdings" pitchFamily="2" charset="2"/><a:buChar char="v"/>' % INK
     elif bullet == "sq":
         bu = '<a:buClr><a:srgbClr val="%s"/></a:buClr><a:buSzPct val="80000"/><a:buFont typeface="Wingdings" pitchFamily="2" charset="2"/><a:buChar char="§"/>' % GREY
     else:
         bu = "<a:buNone/>"
-    body = "".join(runs_xml(part, size_px, color, bold, italic) + ("<a:br/>" if i < text.count("\n") else "") for i, part in enumerate(text.split("\n")))
+    body = "".join(runs_xml(part, size_px, color, bold, italic, spc) + ("<a:br/>" if i < text.count("\n") else "") for i, part in enumerate(text.split("\n")))
     if not text:
         body = '<a:endParaRPr lang="ko-KR" altLang="en-US" sz="%d" dirty="0"/>' % round(size_px * 50)
     return ('<a:p><a:pPr marL="%d" indent="%d" algn="%s" latinLnBrk="0">%s%s%s</a:pPr>%s</a:p>'
@@ -287,6 +283,9 @@ class Bullets(Block):
         x, w = x + self.INDENT, full - self.INDENT
         paras = []
         for kind, text, fs, lh, before, tw in self._rows(w):
+            lines = wrap(text, fs, tw) if kind != "head" else []
+            if len(lines) > 1 and len(lines[-1].replace(" ", "")) <= 3:
+                s._warn('an item ends in a one-word line ("%s"): reword it so the last line carries more, or give the text more width' % lines[-1])
             if kind == "head":
                 paras.append(para_xml("• " + text, fs, NAVY, bold=True, line_px=lh, before_px=before))
             elif kind == "item":
@@ -452,7 +451,7 @@ class Table(Block):
         lh = round(self.size * 1.45)
         hs = []
         for r in self.rows:
-            lines = max(n_lines(v, self.size, cols[c] - 2 * 9.45) for c, v in enumerate(r))
+            lines = max(n_lines(v, self.size, cols[c] - 2 * 9.45, 0) for c, v in enumerate(r))
             hs.append(lines * lh + 2 * m)
         return hs
 
@@ -483,7 +482,7 @@ class Table(Block):
             tcs = []
             for c in range(self.ncol):
                 v = r[c] if c < len(r) else ""
-                p = para_xml(v, self.size, "FFFFFF" if head else INK, algn={"l": "l", "c": "ctr", "r": "r"}[al[c]], bold=head, line_px=lh)
+                p = para_xml(v, self.size, "FFFFFF" if head else INK, algn={"l": "l", "c": "ctr", "r": "r"}[al[c]], bold=head, line_px=lh, spc=0)
                 edge = HEADRULE if head else RULE
                 tcs.append('<a:tc><a:txBody><a:bodyPr/><a:lstStyle/>%s</a:txBody><a:tcPr marL="60007" marR="60007" marT="%d" marB="%d" anchor="ctr">%s%s%s%s%s</a:tcPr></a:tc>'
                            % (p, m, m, line("lnL", edge), line("lnR", edge), line("lnT", edge), line("lnB", edge),
@@ -581,6 +580,7 @@ class Slide:
         self._refs, self._notes, self.valign, self.gap = None, None, "center", GAP
         self.section, self.title = None, None
         self.backup = False          # True for reference and appendix slides: not counted in the talk time
+        self.fill = None             # share of the body height the content takes (set when the slide is drawn)
 
     # ---- low level
     def _id(self):
@@ -631,10 +631,10 @@ class Slide:
             y0 = Y_BODY if self.title else 140
             y1 = Y_END_REFS if self._refs else Y_END
             if self._refs:
-                n = n_lines(self._refs, 18, 1780)
+                n = n_lines(self._refs, 18, 1780, 0)
                 if n > 2:
                     self._warn("the reference line takes %d lines; keep it to two" % n)
-                self._tb("References Line", X0, 996 - 26 * n, 1780, 26 * n, [para_xml(self._refs, 18, REF, line_px=26)])
+                self._tb("References Line", X0, 996 - 26 * n, 1780, 26 * n, [para_xml(self._refs, 18, REF, line_px=26, spc=0)])
                 y1 = min(y1, 996 - 26 * n - 14)
             w = X1 - X0
             if self.blocks:
@@ -642,8 +642,15 @@ class Slide:
                 total = sum(hs) + self.gap * (len(hs) - 1)
                 if total > y1 - y0 + 1:
                     self._warn("the body is %d px too tall (%d of %d px); cut content or move it to the appendix" % (total - (y1 - y0), total, y1 - y0))
-                elif total < 0.45 * (y1 - y0) and not self.backup:
-                    self._warn("the body fills only %d %% of the height; if a figure carries this slide, redraw it larger (1688 px wide when it stands alone)" % round(100 * total / (y1 - y0)))
+                self.fill = total / (y1 - y0)
+                if not self.backup:
+                    lone = [b for b in self.blocks if isinstance(b, Figure)] if len(self.blocks) == 1 else []
+                    if lone and lone[0].w0 < 1500 and self.fill < 0.85:
+                        self._warn("the figure stands alone but is only %d px wide; a figure that carries a slide is drawn on a 1688 px canvas "
+                                   "(see the sizes in figures.md), with enough in it to fill that canvas" % lone[0].w0)
+                    elif self.fill < 0.62:
+                        self._warn("the body fills only %d %% of the height (the reference talk fills 75-95 %%): draw the figure larger and richer, "
+                                   "or add the table or items the slide still lacks" % round(100 * self.fill))
                 y = y0 + (max(0, (y1 - y0 - total)) / 2 if self.valign == "center" else 0)
                 for b, h in zip(self.blocks, hs):
                     bw = b.natural_width(w)
@@ -684,7 +691,8 @@ class Deck:
 
     # ---- slide kinds
     def cover(self, title, title_en=None, authors=None, affiliation=None, date=None, venue=None, event=None, notes=None):
-        """Title slide. title may hold "\\n" (two lines read best). authors: "발표자 · 공저자 · 교신저자†"."""
+        """Title slide. title and title_en may hold "\\n" (two lines read best; break a long English title yourself so it
+        does not wrap at a hyphen). authors: "발표자 · 공저자 · 교신저자†"."""
         s = self._new("표지", "cover")
         tl = title.split("\n")
         blocks = [("title", 89 * len(tl))]
@@ -844,10 +852,13 @@ class Deck:
         if talk:
             print("script of the talk: %d syllables = %d min %02d s at 5 syllables/s%s"
                   % (talk, talk // 300, round(talk / 5) % 60, " (+ %d syllables on back-up slides)" % back if back else ""))
+        fills = [(i, s.fill) for i, s in enumerate(self.slides, 1) if s.fill is not None and not s.backup]
+        if fills:
+            print("body filled, by slide: " + "  ".join("%d: %d%%" % (i, round(100 * f)) for i, f in fills) + "   (reference talk: 75-95 %)")
         for w in self.warnings:
             print("WARNING", w)
         return self.warnings
 
 
-__all__ = ["Deck", "Slide", "Block", "Head", "Bullets", "Text", "Statement", "KeyBox", "Figure", "Table", "Spacer", "Col", "Row",
+__all__ = ["Deck", "Slide", "Block", "Head", "Bullets", "Text", "Statement", "KeyBox", "Figure", "Table", "Spacer", "Col", "Row", "FRAME",
            "text_width", "n_lines", "plain", "spoken", "NAVY", "BLUE", "SAY", "INK", "GREY", "REF", "BLACK", "X0", "X1", "Y_BODY", "Y_END", "PX"]

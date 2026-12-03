@@ -30,8 +30,11 @@ title 15 pt grey, authors 20 pt bold, affiliation 15 pt), a white tab at the bot
 
 ## 2. Type and colour
 
-Typeface: Arial for Latin letters and digits, 맑은 고딕 for Korean (this pair is what PowerPoint shows; figures use the
-same pair). Bold is the only emphasis: no italics, no underline, no coloured words in running text.
+Typeface: every run declares Arial, exactly as the reference talk file does. Arial has no Korean glyphs, so
+PowerPoint shows Hangul in the machine's Korean gothic: Nanum Gothic on a Mac, Malgun Gothic (about 5 % wider) on
+Windows. Body text is tracked slightly (0.3 pt at 17 pt, 0.45 pt in the slide title, 1.5 pt in the band title);
+the builder applies this. Figures are set in Noto Sans CJK KR, the face of the reference talk's figures. Bold is the
+only emphasis: no italics, no underline, no coloured words in running text.
 
 | Use | Size | Colour |
 |---|---|---|

@@ -1,0 +1,59 @@
+\input{pre.tex}
+\definecolor{copt}{HTML}{8EA6D4}
+\definecolor{cbrn}{HTML}{B3A3D6}
+\definecolor{ccrd}{HTML}{D8BD84}
+\definecolor{cdn}{HTML}{00256E}
+\definecolor{cmot}{HTML}{EB6834}
+\definecolor{csens}{HTML}{6B7480}
+\definecolor{casc}{HTML}{A9B1BC}
+\definecolor{coth}{HTML}{D3D7DD}
+\begin{document}
+\begin{tikzpicture}[x=1bp,y=-1bp,
+  every node/.style={inner sep=0pt,outer sep=0pt,font=\fz{24},anchor=base},
+  s/.style={text=black!62}]
+\path[use as bounding box] (0,0) rectangle (904,352);
+\draw[draw=black!70,line width=1.6bp] (0,8) -- (904,8);
+\node[anchor=base east,s] at (236,42) {상위 분류};
+\node[anchor=base west,s] at (250,42) {뉴런 수 (전체에서의 비율)};
+\node[anchor=base east,s] at (894,42) {세포 유형 수};
+\draw[draw=black!45,line width=1bp] (0,56) -- (904,56);
+
+\node[anchor=base east] at (236,88) {감각 뉴런};
+\fill[csens] (250,70.0) rectangle (303.4,89.0);
+\node[anchor=base west] at (313.4,88) {15,912 {\color{black!62}(9.6\,\%)}};
+\node[anchor=base east] at (894,88) {368종};
+\node[anchor=base east] at (236,119) {시엽 내부 뉴런};
+\fill[copt] (250,101.0) rectangle (550.0,120.0);
+\node[anchor=base west] at (560.0,119) {89,390 {\color{black!62}(54.1\,\%)}};
+\node[anchor=base east] at (894,119) {271종};
+\node[anchor=base east] at (236,150) {시각 투사 뉴런};
+\fill[copt] (250,132.0) rectangle (280.9,151.0);
+\node[anchor=base west] at (290.9,150) {9,201 {\color{black!62}(5.6\,\%)}};
+\node[anchor=base east] at (894,150) {346종};
+\node[anchor=base east] at (236,181) {중심뇌 내부 뉴런};
+\fill[cbrn] (250,163.0) rectangle (357.9,182.0);
+\node[anchor=base west] at (367.9,181) {32,160 {\color{black!62}(19.5\,\%)}};
+\node[anchor=base east] at (894,181) {6,605종};
+\node[anchor=base east] at (236,212) {하행 뉴런};
+\fill[cdn] (250,194.0) rectangle (254.4,213.0);
+\node[anchor=base west] at (264.4,212) {1,314 {\color{black!62}(0.8\,\%)}};
+\node[anchor=base east] at (894,212) {480종};
+\node[anchor=base east] at (236,243) {상행 뉴런};
+\fill[casc] (250,225.0) rectangle (256.2,244.0);
+\node[anchor=base west] at (266.2,243) {1,846 {\color{black!62}(1.1\,\%)}};
+\node[anchor=base east] at (894,243) {567종};
+\node[anchor=base east] at (236,274) {복부 신경삭 내부 뉴런};
+\fill[ccrd] (250,256.0) rectangle (294.1,275.0);
+\node[anchor=base west] at (304.1,274) {13,151 {\color{black!62}(8.0\,\%)}};
+\node[anchor=base east] at (894,274) {2,799종};
+\node[anchor=base east] at (236,305) {운동 뉴런};
+\fill[cmot] (250,287.0) rectangle (252.7,306.0);
+\node[anchor=base west] at (262.7,305) {815 {\color{black!62}(0.5\,\%)}};
+\node[anchor=base east] at (894,305) {185종};
+\node[anchor=base east] at (236,336) {그 밖};
+\fill[coth] (250,318.0) rectangle (254.5,337.0);
+\node[anchor=base west] at (264.5,336) {1,333 {\color{black!62}(0.8\,\%)}};
+\node[anchor=base east] at (894,336) {158종};
+\draw[draw=black!70,line width=1.6bp] (0,344) -- (904,344);
+\end{tikzpicture}
+\end{document}

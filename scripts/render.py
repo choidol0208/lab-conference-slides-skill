@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 """Render a .pptx to page images and contact sheets, so the deck can be LOOKED AT before it is handed over.
 
-    python3 scripts/render.py DECK.pptx OUT_DIR [--dpi 72] [--cols 3] [--keep-pdf] [--timeout SECONDS]
+    python3 scripts/render.py DECK.pptx OUT_DIR [--width 960] [--cols 3] [--slides 3,7-9]
+    python3 scripts/render.py DECK.pptx OUT_DIR --powerpoint          # only when the presenter asks for it
 
-Writes OUT_DIR/s-01.png ... (960 x 540 at 72 dpi) and OUT_DIR/sheet-1.png ... (12 slides per sheet).
-The deck file itself is never changed: the renderer opens a working copy.
+Writes OUT_DIR/s-01.png ... (960 x 540) and OUT_DIR/sheet-1.png ... (12 slides per sheet).
 
-Renderers, tried in this order:
-  1. Microsoft PowerPoint on macOS, driven by AppleScript. Faithful: the fonts and line breaks the presenter sees.
-     PowerPoint opens the copy for a few seconds and closes it again; other open presentations are not touched.
-     PowerPoint is sandboxed, so the first time it may show a "파일 액세스 부여 / Grant File Access" dialog for the
-     working folder (~/.cache/labdeck-render). That dialog is the presenter's to answer: this script waits a short
-     while, then gives up and says so. Once the folder has been allowed, later runs go through without a dialog.
-  2. LibreOffice (soffice --headless). Good enough for layout; Korean line breaks and fonts can differ a little.
-Exit status 2 means nothing could render: say so in the hand-over instead of claiming the deck was checked.
+By default the slides are drawn by scripts/preview.py: no other application is started, so nothing asks the
+presenter for anything, and it takes a few seconds. The preview uses the fonts and the wrap rule PowerPoint uses and
+was checked against PowerPoint's rendering of the reference talk; line breaks can differ by a word in rare cases.
+
+--powerpoint drives Microsoft PowerPoint (macOS) or LibreOffice instead. PowerPoint is sandboxed and shows a
+"파일 액세스 부여" dialog that only the presenter can answer, which is why this is not the default: do not use it
+unless the presenter asks for a pixel-exact check and is at the machine.
 """
 import argparse, glob, os, shutil, subprocess, sys
 
@@ -91,9 +90,23 @@ def to_pdf(pptx, pdf, timeout):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pptx"); ap.add_argument("out")
+    ap.add_argument("--width", type=int, default=960); ap.add_argument("--slides")
+    ap.add_argument("--powerpoint", action="store_true", help="render with PowerPoint / LibreOffice instead of the built-in preview")
     ap.add_argument("--dpi", type=int, default=72); ap.add_argument("--cols", type=int, default=3)
     ap.add_argument("--keep-pdf", action="store_true"); ap.add_argument("--timeout", type=int, default=0)
     a = ap.parse_args()
+    if not a.powerpoint:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import preview
+        only = None
+        if a.slides:
+            only = set()
+            for part in a.slides.split(","):
+                lo, _, hi = part.partition("-")
+                only.update(range(int(lo), int(hi or lo) + 1))
+        pages, sheets = preview.render(a.pptx, a.out, a.width, a.cols, only)
+        print("drew %d slides with the built-in preview -> %s (s-NN.png, sheet-N.png)" % (len(pages), a.out))
+        return
     os.makedirs(a.out, exist_ok=True)
     for f in glob.glob(os.path.join(a.out, "s-*.png")) + glob.glob(os.path.join(a.out, "sheet-*.png")):
         os.remove(f)

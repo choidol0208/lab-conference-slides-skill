@@ -58,7 +58,8 @@ Revise wording only: numbers, terms and caveats stay as they were, and so does t
 ## Timing
 
 About 5 syllables per second for this presenter's pace (5.5 is a fast delivery). The tools count Hangul syllables
-plus digits (a digit is read as roughly one syllable; numbers spelled in Hangul count as written). A 12-minute
+plus digits (a digit is read as roughly one syllable). Write units the way they are said, as the presenter does
+("62퍼센트포인트", "2.2킬로미터", "0.3메가파스칼"): the script reads naturally and the timing is not undercounted. A 12-minute
 slot is about 3,600 syllables; a little over is acceptable, a lot over is not.
 
 ```bash

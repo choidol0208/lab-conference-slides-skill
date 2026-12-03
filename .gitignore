@@ -4,3 +4,5 @@ __pycache__/
 out/
 *-workspace/
 evals/results/
+assets/tikz/fonts/*.ttc
+assets/tikz/fonts/*.otf
